@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {WebSocket} from 'ws';
+import {createApp} from '../server.js';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function client(url,hello){const ws=new WebSocket(url),messages=[];ws.on('message',b=>messages.push(JSON.parse(b)));await new Promise(r=>ws.once('open',r));ws.send(JSON.stringify(hello));async function until(fn){for(let i=0;i<100;i++){const m=messages.findLast(fn);if(m)return m;await sleep(20);}throw Error('message timeout');}const welcome=await until(m=>m.type==='welcome');return{ws,messages,until,welcome,send:m=>ws.send(JSON.stringify(m))};}
+test('two actual sockets share authority, pause is exact, token reconnect retains the slot',async t=>{
+ const app=createApp();await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const port=app.server.address().port,url=`ws://127.0.0.1:${port}/socket`;
+ t.after(()=>{for(const ws of app.wss.clients)ws.terminate();app.server.close();});
+ const a=await client(url,{type:'create',multiplayer:true});
+ const b=await client(url,{type:'join',code:a.welcome.code});
+ a.send({type:'start',seed:123,selection:'both',mode:'guided'});
+ await a.until(m=>m.game?.phase==='countdown');await b.until(m=>m.game?.phase==='countdown');
+ a.send({type:'pause',value:true});const paused=await a.until(m=>m.game?.paused);await sleep(150);
+ const last=a.messages.findLast(m=>m.game);assert.equal(last.game.tick,paused.game.tick);
+ a.send({type:'pause',value:false});
+ const room=app.rooms.get(a.welcome.code);room.g.phase='search';room.g.phaseTick=0;
+ a.send({type:'input',seq:1,x:-1,y:0});b.send({type:'input',seq:1,x:0,y:1});
+ await sleep(250);
+ const common=a.messages.filter(x=>x.type==='state'&&x.game).findLast(x=>b.messages.some(y=>y.type==='state'&&y.revision===x.revision));
+ const twin=b.messages.findLast(x=>x.type==='state'&&x.revision===common.revision);
+ assert.deepEqual(common.game,twin.game);assert.ok(common.game.actors[1].y>0);
+ const token=b.welcome.token;b.ws.terminate();await sleep(80);
+ assert.equal(room.g.actors[1].connected,false);
+ const rejoined=await client(url,{type:'resume',code:a.welcome.code,token});assert.equal(rejoined.welcome.slot,1);assert.equal(room.g.actors[1].connected,true);
+ assert.equal(rejoined.welcome.game.tick>=common.game.tick,true);
+ rejoined.send({type:'input',seq:1,x:1,y:0});await sleep(70);assert.equal(room.inputs[1].seq,1);
+ a.send({type:'abort'});const aborted=await rejoined.until(m=>m.game?.phase==='aborted');assert.equal(aborted.game.finished,true);
+ a.ws.terminate();rejoined.ws.terminate();
+});
+test('HTTP serves only public files, imports and health',async t=>{const app=createApp();await new Promise(r=>app.server.listen(0,'127.0.0.1',r));t.after(()=>app.server.close());const base='http://127.0.0.1:'+app.server.address().port;assert.equal((await fetch(base)).status,200);assert.equal((await fetch(base+'/core/model.js')).status,200);assert.equal((await fetch(base+'/.env')).status,404);assert.equal((await fetch(base+'/server.js')).status,404);assert.equal((await fetch(base+'/health')).status,200);});
