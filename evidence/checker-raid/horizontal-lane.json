@@ -1,0 +1,26 @@
+{
+  "wall": {
+    "index": 1,
+    "vertical": false,
+    "direction": "W",
+    "age": 152,
+    "phase": "violet",
+    "until": 113,
+    "lane": 4
+  },
+  "expectedSafeLane": 4,
+  "sampled": {
+    "pixelY2": [
+      93,
+      47,
+      83,
+      255
+    ],
+    "pixelY4": [
+      141,
+      68,
+      181,
+      255
+    ]
+  }
+}

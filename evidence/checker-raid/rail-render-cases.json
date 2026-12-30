@@ -1,0 +1,66 @@
+[
+  {
+    "vertical": true,
+    "lane": 2,
+    "expected": [
+      177,
+      78,
+      215,
+      192
+    ],
+    "opposite": [
+      255,
+      70,
+      100,
+      66
+    ]
+  },
+  {
+    "vertical": true,
+    "lane": 4,
+    "expected": [
+      177,
+      78,
+      215,
+      192
+    ],
+    "opposite": [
+      255,
+      70,
+      100,
+      66
+    ]
+  },
+  {
+    "vertical": false,
+    "lane": 2,
+    "expected": [
+      177,
+      78,
+      215,
+      192
+    ],
+    "opposite": [
+      255,
+      70,
+      100,
+      66
+    ]
+  },
+  {
+    "vertical": false,
+    "lane": 4,
+    "expected": [
+      177,
+      78,
+      215,
+      192
+    ],
+    "opposite": [
+      255,
+      70,
+      100,
+      66
+    ]
+  }
+]

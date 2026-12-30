@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-12-30T18:13:39.489Z",
+  "runs": [
+    {
+      "name": "progression duo",
+      "finished": true,
+      "results": [
+        1,
+        3,
+        2
+      ],
+      "playerErrors": [
+        [],
+        []
+      ],
+      "consoleErrors": [],
+      "stages": [
+        1,
+        3,
+        2
+      ],
+      "sameAuthorityAtRevision": 8470,
+      "same": true,
+      "reconnected": true
+    }
+  ],
+  "failures": []
+}

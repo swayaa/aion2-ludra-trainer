@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "guided",
+    "modelMode": "guided",
+    "runId": "myag7fzu-1",
+    "hintsChecked": true,
+    "hintsDisabled": false,
+    "routeButtons": 4,
+    "instruction": "Dein Start: A6"
+  },
+  {
+    "mode": "practice",
+    "modelMode": "practice",
+    "runId": "myag7gkh-2",
+    "hintsChecked": false,
+    "hintsDisabled": false,
+    "routeButtons": 0,
+    "instruction": "Deine Route merken."
+  },
+  {
+    "mode": "exam",
+    "modelMode": "exam",
+    "runId": "myag7h04-3",
+    "hintsChecked": false,
+    "hintsDisabled": true,
+    "routeButtons": 0,
+    "instruction": "Deine Route merken."
+  },
+  {
+    "mode": "guided",
+    "modelMode": "guided",
+    "runId": "myag7hii-4",
+    "hintsChecked": true,
+    "hintsDisabled": false,
+    "routeButtons": 4,
+    "instruction": "Dein Start: A6"
+  }
+]
