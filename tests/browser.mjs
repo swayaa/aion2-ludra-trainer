@@ -21,9 +21,12 @@ try{
     const a=g.actors[0],goal=currentGoal(g,a),time=g.stageTick*.01,p=g.profile;
     const key=g.stage+':'+goal.x+','+goal.y;
     if(key!==lastGoal){const box=await page.locator('#arena').boundingBox();await page.mouse.click(box.x+(goal.x+.75)/7.5*box.width,box.y+(goal.y+.75)/7.5*box.height);lastGoal=key;}
-    let jump=goal.kind==='orb'&&Math.hypot(a.x-goal.x,a.y-goal.y)<p.orbRadius;
-    if(g.stage===2)for(const at of p.ringTimes)if(Math.abs(Math.hypot(a.x-3,a.y-3)-(time-at)*p.ringSpeed)<.5)jump=true;
+    let jump=goal.kind==='orb'&&Math.hypot(a.x-goal.x,a.y-goal.y)<p.orbRadius,nearbyRing=false;
+    if(g.stage===2)for(const at of p.ringTimes)if(Math.abs(Math.hypot(a.x-3,a.y-3)-(time-at)*p.ringSpeed)<.5){jump=true;nearbyRing=true;}
     if(jump&&a.jumpReady<=g.stageTick)await page.keyboard.press('Space');
+    // While moving inward, paired contacts can fall inside the jump cooldown.
+    // Use the ordinary available dodge as a human can; never change rule values.
+    if(nearbyRing&&a.jumpUntil<=g.stageTick+20&&a.dodgeReady<=g.stageTick)await page.keyboard.press('Shift');
     if(g.stage===1&&p.beamTimes.some(at=>time>at-.2&&time<at+p.beamDuration)&&a.dodgeReady<=g.stageTick)await page.keyboard.press('Shift');
     if(g.stage!==lastStage){lastStage=g.stage;await page.screenshot({path:`evidence/builder-play-${width}-stage${g.stage}.png`,fullPage:true});}
    }

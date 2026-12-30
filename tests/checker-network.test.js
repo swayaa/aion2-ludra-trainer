@@ -31,3 +31,13 @@ test('checker: reconnect during final judgement preserves identity, tick and res
  const resumed=await connect(url,{type:'resume',code:host.welcome.code,token:guestToken});assert.equal(resumed.welcome.slot,1);assert.ok(resumed.welcome.game.tick>=judgement.game.tick);assert.equal(room.slots.length,2);
  const doneA=await host.until(m=>m.game?.finished),doneB=await resumed.until(m=>m.game?.finished);assert.equal(doneA.game.phase,'result');assert.equal(doneB.game.phase,'result');assert.deepEqual(doneA.game.results,doneB.game.results);assert.equal(doneA.game.results.length,1);
 });
+test('checker: repeated start and retry request IDs never reset a live round',async t=>{
+ const app=createApp();await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const url=`ws://127.0.0.1:${app.server.address().port}/socket`;
+ t.after(()=>{for(const socket of app.wss.clients)socket.terminate();app.server.close();});
+ const host=await connect(url,{type:'create',multiplayer:false});
+ host.send({type:'start',seed:42,selection:'both',requestId:'checker-first'});await host.until(m=>m.game?.runId==='checker-first'&&m.game.tick>=10);
+ const before=app.rooms.get(host.welcome.code).g.tick;host.send({type:'start',seed:999,selection:'I',requestId:'checker-first'});await sleep(60);
+ const game=app.rooms.get(host.welcome.code).g;assert.equal(game.seed,42);assert.equal(game.selection,'both');assert.ok(game.tick>=before);
+ host.send({type:'retry',requestId:'checker-retry'});await host.until(m=>m.game?.runId==='checker-retry'&&m.game.tick>=10);const retryTick=app.rooms.get(host.welcome.code).g.tick;
+ host.send({type:'retry',requestId:'checker-retry'});await sleep(60);assert.ok(app.rooms.get(host.welcome.code).g.tick>=retryTick);assert.equal(app.rooms.get(host.welcome.code).g.runId,'checker-retry');
+});

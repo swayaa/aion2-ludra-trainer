@@ -1,0 +1,250 @@
+{
+  "checkedAt": "2026-12-30T10:40:37.389Z",
+  "base": "http://127.0.0.1:3000",
+  "note": "Chromium emulating iPhone viewport, touch and user agent; not an actual Safari test.",
+  "observations": [
+    {
+      "scenario": "Silent WebSocket times out; health check and retry reach real game",
+      "state": {
+        "connection": "● Keine Spielverbindung",
+        "menuVisible": true,
+        "playVisible": false,
+        "lobbyVisible": false,
+        "notice": "Nach acht Sekunden kam keine Startbestätigung. Prüfe die Verbindung und versuche es erneut. Auch Solo benötigt den laufenden Spielserver.",
+        "toast": "",
+        "session": false,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "recovered": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "problem": false
+    },
+    {
+      "scenario": "Rejected WebSocket has persistent diagnosis; retry reaches real game",
+      "state": {
+        "connection": "● Keine Spielverbindung",
+        "menuVisible": true,
+        "playVisible": false,
+        "lobbyVisible": false,
+        "notice": "Die Oberfläche ist geladen, aber die Simulation ist nicht verbunden. Prüfe die Verbindung oder lade die Seite neu.",
+        "toast": "",
+        "session": false,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "recovered": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "problem": false
+    },
+    {
+      "scenario": "Core module 404 is visible; actions stay disabled; reload recovers",
+      "failed": {
+        "connection": "● Bereit",
+        "menuVisible": true,
+        "playVisible": false,
+        "lobbyVisible": false,
+        "notice": "Bitte lade die Seite neu. Bleibt der Fehler bestehen, öffne den Spiel-Link direkt in deinem Browser statt als einzelne HTML-Datei.",
+        "toast": "",
+        "session": false,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "recovered": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "problem": false
+    },
+    {
+      "scenario": "Delayed app module disables start until handlers are attached",
+      "recovered": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "problem": false
+    },
+    {
+      "scenario": "Expired session clears and new solo starts",
+      "initial": {
+        "connection": "● Keine Spielverbindung",
+        "menuVisible": true,
+        "playVisible": false,
+        "lobbyVisible": false,
+        "notice": "Raum nicht gefunden oder abgelaufen. Starte bitte eine neue Runde.",
+        "toast": "Raum nicht gefunden oder abgelaufen.",
+        "session": false,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "recovered": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "Raum nicht gefunden oder abgelaufen.",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "problem": false
+    },
+    {
+      "scenario": "rapid double-start 1",
+      "socketCount": 1,
+      "state": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "errors": [],
+      "problem": false
+    },
+    {
+      "scenario": "rapid double-start 2",
+      "socketCount": 1,
+      "state": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "errors": [],
+      "problem": false
+    },
+    {
+      "scenario": "rapid double-start 3",
+      "socketCount": 1,
+      "state": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "errors": [],
+      "problem": false
+    },
+    {
+      "scenario": "rapid double-start 4",
+      "socketCount": 1,
+      "state": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "errors": [],
+      "problem": false
+    },
+    {
+      "scenario": "rapid double-start 5",
+      "socketCount": 1,
+      "state": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "errors": [],
+      "problem": false
+    },
+    {
+      "scenario": "Welcome arrives but first start is lost; retry restores pending start and reaches game",
+      "timedOut": {
+        "connection": "● Keine Spielverbindung",
+        "menuVisible": true,
+        "playVisible": false,
+        "lobbyVisible": false,
+        "notice": "Nach acht Sekunden kam keine Startbestätigung. Prüfe die Verbindung und versuche es erneut. Auch Solo benötigt den laufenden Spielserver.",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "recovered": {
+        "connection": "● Verbunden",
+        "menuVisible": false,
+        "playVisible": true,
+        "lobbyVisible": false,
+        "notice": "",
+        "toast": "",
+        "session": true,
+        "width": 375,
+        "scrollWidth": 375
+      },
+      "problem": false
+    },
+    {
+      "scenario": "Running game ACK is hidden; retry resumes same run without resetting time",
+      "hiddenGame": {
+        "tick": 793,
+        "runId": "mya07nxg-1"
+      },
+      "visibleGame": {
+        "tick": 815,
+        "runId": "mya07nxg-1"
+      },
+      "startRequests": 1,
+      "problem": false
+    }
+  ]
+}

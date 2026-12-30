@@ -9,7 +9,9 @@
     "test": "node --test tests/*.test.js",
     "test:browser": "node tests/browser.mjs",
     "test:checker-browser": "node tests/checker-browser.mjs",
-    "test:checker-ui": "node tests/checker-ui.mjs"
+    "test:checker-ui": "node tests/checker-ui.mjs",
+    "test:startup": "node tests/checker-startup.mjs",
+    "test:proxy-browser": "node tests/proxy-browser.mjs"
   },
   "dependencies": {
     "ws": "^8.18.3"

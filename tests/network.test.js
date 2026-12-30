@@ -29,3 +29,13 @@ test('two actual sockets share authority, pause is exact, token reconnect retain
  a.ws.terminate();rejoined.ws.terminate();
 });
 test('HTTP serves only public files, imports and health',async t=>{const app=createApp();await new Promise(r=>app.server.listen(0,'127.0.0.1',r));t.after(()=>app.server.close());const base='http://127.0.0.1:'+app.server.address().port;assert.equal((await fetch(base)).status,200);assert.equal((await fetch(base+'/core/model.js')).status,200);assert.equal((await fetch(base+'/.env')).status,404);assert.equal((await fetch(base+'/server.js')).status,404);assert.equal((await fetch(base+'/health')).status,200);});
+test('retrying a round request is idempotent and a new request starts a new round',async t=>{
+ const app=createApp();await new Promise(r=>app.server.listen(0,'127.0.0.1',r));t.after(()=>{for(const ws of app.wss.clients)ws.terminate();app.server.close();});
+ const a=await client(`ws://127.0.0.1:${app.server.address().port}/socket`,{type:'create'});
+ a.send({type:'start',seed:42,selection:'I',requestId:'same-round'});await a.until(m=>m.game?.runId==='same-round');
+ const room=app.rooms.get(a.welcome.code);room.g.tick=600;
+ a.send({type:'start',seed:99,selection:'II',requestId:'same-round'});await sleep(100);
+ assert.ok(room.g.tick>=600);assert.equal(room.g.seed,42);assert.equal(room.g.selection,'I');
+ a.send({type:'start',seed:44,selection:'II',requestId:'new-round'});await a.until(m=>m.game?.runId==='new-round');
+ assert.ok(room.g.tick<600);assert.equal(room.g.seed,44);assert.equal(room.g.selection,'II');a.ws.terminate();
+});

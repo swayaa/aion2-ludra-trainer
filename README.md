@@ -13,7 +13,26 @@ npm start
 
 Die App hört auf `0.0.0.0:3000`. Lokal: `http://localhost:3000`. Ein anderer Port ist mit `PORT=3001 npm start` möglich. Keine Build-Schritte oder Zugangsdaten erforderlich. Das Handy benötigt nur einen modernen Browser mit Canvas 2D und WebSocket.
 
+**Die Datei `public/index.html` allein startet keine Simulation.** Öffne die Adresse des laufenden Servers bzw. den vollständigen Vorschau-Link. Auch der Solo-Modus verwendet derzeit den Spielserver. Im GitHub-Dateibetrachter oder als heruntergeladene HTML-Datei läuft die App nicht.
+
 Für zwei Spieler muss derselbe Server für beide erreichbar sein. Im lokalen Netz die IP des Servers verwenden, z. B. `http://192.168.1.20:3000`, **nicht localhost**. Über das Internet einen eigenen Node-Host hinter HTTPS mit WebSocket-Weiterleitung `/socket` einsetzen. Der Hostname wird nicht fest codiert. Die persönliche Cloud-Vorschau ist nur für den Environment-Besitzer zugänglich und daher kein öffentlicher Einladungslink für andere Personen. Dieses Repo veröffentlicht keinen Server und benötigt keinen kostenpflichtigen Hostingdienst.
+
+Wenn ein Reverse Proxy den internen Hostnamen ersetzt, die öffentliche Origin ausdrücklich konfigurieren:
+
+```sh
+PUBLIC_ORIGIN=https://dein-spiel.example npm start
+```
+
+`PUBLIC_ORIGIN` enthält nur Schema und Host, keinen Pfad. Die Cloud-Vorschau kann alternativ den vom Preview-Launcher gesetzten `CODEX_PREVIEW_HOST` verwenden. Nur diese ausdrücklich konfigurierte Origin und der direkte eigene Host werden akzeptiert; beliebige `X-Forwarded-Host`-Angaben werden nicht als Freigabe übernommen.
+
+## Wenn der Startknopf scheinbar nichts tut
+
+- Während die Spielsteuerung lädt, sind Startaktionen deaktiviert und eine Lademeldung sichtbar. Scheitert ein Modul, bleibt eine verständliche Meldung mit Neuladen-Link stehen.
+- Aufbau und Startbestätigung haben ein Acht-Sekunden-Zeitlimit. Bei einem Fehler erscheinen „Erneut versuchen“, „Zum Start“ und „Verbindung prüfen“ statt unbegrenztem Warten.
+- „Verbindung prüfen“ unterscheidet einen erreichbaren Spielserver von einer bloßen HTML-Seite oder fehlender Vorschau-Anmeldung. Eine erfolgreiche HTTP-Antwort allein beweist noch keine funktionierende Echtzeitverbindung.
+- Ein aktueller Browser-Tab darf die Sitzung steuern; verspätete Nachrichten älterer Verbindungsversuche werden ignoriert. Verbindungsabbrüche werden bis zu dreimal automatisch erneut versucht; danach ist die Wiederholung manuell möglich.
+- Ein Startauftrag bleibt bis zur passenden Spielbestätigung erhalten. Nach einer Wiederverbindung wird er bei Bedarf erneut gesendet. Dieselbe Anfrage startet serverseitig höchstens eine Runde; eine verlorene Bestätigung setzt ein bereits laufendes Spiel daher nicht zurück.
+- Die private Vorschau verlangt eine passende Anmeldung. Ohne diese liefert das vorgeschaltete Gateway HTTP 401, bevor die App erreichbar ist. Öffne den vollständigen Vorschau-Link im angemeldeten Browser und lade nach einem Update neu.
 
 ## Spielen
 
@@ -81,9 +100,14 @@ npm run test:browser
 # Unabhängige vollständige Touch-/Duo-Prüfung sowie Modi-/Replay-Prüfung:
 npm run test:checker-browser
 npm run test:checker-ui
+# Verbindungsfehler und Start durch einen echten Host-umschreibenden Proxy:
+npm run test:startup
+npm run test:proxy-browser
 ```
 
 Die Browserprüfung verwendet standardmäßig `/usr/bin/chromium`. Alternativ `CHROMIUM_PATH=/pfad/zu/chromium` setzen. `TEST_URL` ändert die Zieladresse. Node-Tests decken Routen, echte Lock-Abstände, Schutzgrenze, Gleichzeitigkeit, Orb beim Wechsel, vollständigen Ablauf sowie zwei echte WebSockets mit Reconnect ab. Browserprüfungen steuern echte UI-Eingaben und sammeln Screenshots/Ergebnisse unter `evidence/`.
+
+Die [unabhängige Start-Nachprüfung](CHECKER-FOLLOWUP.md) dokumentiert zusätzlich stillen oder blockierten Verbindungsaufbau, fehlende Module, verlorene Startbefehle und verlorene Spielbestätigungen. Diese reproduzierbaren Fehlerfälle sind von der noch nicht auf dem konkreten Nutzergerät bestätigten Ursache zu unterscheiden.
 
 60 FPS und weniger als zwei Sekunden bis zur bedienbaren Seite sind **Ziele für gemessene Testbedingungen**, keine Garantie für alle Handys und Netze. Es gibt keine Aussage über echte Mobilhardware, solange ausschließlich ein emulierter 375-Pixel-Browser geprüft wurde. Aktuelle Messergebnisse und verbleibende Grenzen stehen im [Entwicklungsprotokoll](PROTOKOLL.md) und in der [unabhängigen Checker-Abnahme](CHECKER-ABNAHME.md).
 

@@ -9,51 +9,99 @@ const modes={guided:'Geführt',practice:'Üben',exam:'Prüfung',free:'Frei'};
 const errorNames={wrong_field:'Falsches Feld',early_move:'Zu früh gewechselt',late_move:'Zu spät gewechselt',orb:'Orbe verpasst',late_shield:'Schutz zu spät',danger:'Gefährlicher Boden',beam:'Impuls getroffen',ring:'Ring getroffen'};
 let profile=structuredClone(normalProfile),ws=null,session=null,snapshot=null,previousGame=null,receivedAt=0,me=0,seq=0,intentional=false,reconnectTimer=null,autoStart=false,resultKey='',pendingOptions=null,history=[],lastTick=-1,lastStage=0,roundKey='',lastRouteKey='',rtt=0;
 let replayFrames=[],replayIndex=0,replayPlaying=false,replayAt=0,replayCursor=0;
+let connecting=false,awaitingGame=false,watchTimer=null,lastAttempt=null,reconnectCount=0,pendingRound=null,roundSequence=0;
 try{const p=localStorage.getItem('signal-profile');if(p)profile=validateProfile(JSON.parse(p));}catch{}
 const input=setupInput({canvas:$('#arena'),send:data=>send({type:'input',seq:++seq,...data}),pause:togglePause});
 function send(message){if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(message));}
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').hidden=true,4500);}
 function connection(text,offline=false){$('#connection').textContent='● '+text;$('#connection').classList.toggle('offline',offline);}
-function show(view){for(const id of ['menu','lobby','play','result'])$('#'+id).hidden=id!==view;input.enable(view==='play'&&!snapshot?.game?.paused&&!document.querySelector('dialog[open]'));}
+function show(view){for(const id of ['menu','lobby','play','result'])$('#'+id).hidden=id!==view;input.enable(view==='play'&&!snapshot?.game?.paused&&!connecting&&!awaitingGame&&ws?.readyState===WebSocket.OPEN&&!document.querySelector('dialog[open]'));}
 function saveSession(){try{sessionStorage.setItem('signal-session',JSON.stringify(session));}catch{}}
-function disconnect(){intentional=true;clearTimeout(reconnectTimer);ws?.close();ws=null;session=null;snapshot=null;input.reset();history=[];resultKey='';try{sessionStorage.removeItem('signal-session');}catch{};window.history.replaceState({},'',location.pathname);}
+function setBusy(value){
+ connecting=value;
+ for(const selector of ['#solo','#create-room','#join-form button']){const el=$(selector);el.disabled=value;el.setAttribute('aria-busy',String(value));}
+}
+function clearWatch(){clearTimeout(watchTimer);watchTimer=null;}
+function hideNotice(){$('#network-notice').hidden=true;$('#network-notice').dataset.kind='ready';}
+function showIssue(title,message){
+ setBusy(false);input.reset();input.enable(false);connection('Keine Spielverbindung',true);
+ $('#network-title').textContent=title;$('#network-message').textContent=message;
+ $('#network-notice').dataset.kind='connection-error';$('#network-notice').hidden=false;
+ $('#connection-retry').hidden=!lastAttempt&&!session;$('#connection-menu').hidden=false;$('#connection-check').hidden=false;$('#network-reload').hidden=false;
+ if(!$('#play').hidden){$('#arena-overlay').hidden=false;$('#overlay-kicker').textContent='VERBINDUNG UNTERBROCHEN';$('#overlay-title').textContent='Verbinden';$('#overlay-text').textContent='Dein Platz bleibt reserviert. Bis zur Rückkehr übernimmt ein Echo.';$('#resume').hidden=true;}
+}
+function watch(socket){
+ clearWatch();watchTimer=setTimeout(()=>{
+  if(socket!==ws)return;socket.failed=true;awaitingGame=false;
+  showIssue('Der Spielserver antwortet nicht.','Nach acht Sekunden kam keine Startbestätigung. Prüfe die Verbindung und versuche es erneut. Auch Solo benötigt den laufenden Spielserver.');
+  socket.close(4000,'Zeitlimit beim Spielstart');
+ },8000);
+}
+function beginRound(message){
+ if(ws?.readyState!==WebSocket.OPEN){showIssue('Keine Verbindung zum Spielserver.','Bitte verbinde dich erneut, bevor du eine Runde startest.');return;}
+ if(awaitingGame&&message.requestId!==pendingRound?.requestId)return;
+ pendingRound={...message,requestId:message.requestId||Date.now().toString(36)+'-'+(++roundSequence)};
+ awaitingGame=true;setBusy(true);hideNotice();connection('Simulation startet …');send(pendingRound);watch(ws);
+}
+function disconnect(){
+ intentional=true;clearTimeout(reconnectTimer);clearWatch();const old=ws;ws=null;old?.close();session=null;snapshot=null;input.reset();history=[];resultKey='';awaitingGame=false;pendingRound=null;autoStart=false;lastAttempt=null;reconnectCount=0;setBusy(false);hideNotice();
+ try{sessionStorage.removeItem('signal-session');}catch{}window.history.replaceState({},'',location.pathname);
+}
 $('.brand').addEventListener('click',e=>{e.preventDefault();disconnect();show('menu');connection('Bereit');});
 function connect(message){
- intentional=false;connection('Verbinde …');
- ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/socket');
- const socket=ws;let welcomed=false;
- socket.addEventListener('open',()=>socket.send(JSON.stringify(message)));
- socket.addEventListener('message',e=>{let m;try{m=JSON.parse(e.data);}catch{return;}
-  if(m.type==='error'){toast(m.message);if(!welcomed){intentional=true;socket.close();session=null;try{sessionStorage.removeItem('signal-session');}catch{}connection('Bereit');show('menu');}return;}
+ intentional=false;clearTimeout(reconnectTimer);clearWatch();awaitingGame=false;lastAttempt=structuredClone(message);setBusy(true);hideNotice();connection(message.type==='resume'?'Verbinde erneut …':'Verbinde …');
+ const old=ws;ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/socket');const socket=ws;old?.close();let welcomed=false;watch(socket);
+ socket.addEventListener('open',()=>{if(socket===ws&&!socket.failed)socket.send(JSON.stringify(message));});
+ socket.addEventListener('message',e=>{
+  if(socket!==ws||socket.failed)return;let m;try{m=JSON.parse(e.data);}catch{return;}
+  if(m.type==='error'){
+   clearWatch();awaitingGame=false;pendingRound=null;setBusy(false);toast(m.message);
+   if(!welcomed){intentional=true;socket.close();session=null;if(message.type==='resume')lastAttempt=null;try{sessionStorage.removeItem('signal-session');}catch{}show('menu');}
+   showIssue('Der Start war nicht möglich.',m.message+(message.type==='resume'?' Starte bitte eine neue Runde.':''));return;
+  }
   if(m.type==='pong'){rtt=Math.max(0,Date.now()-m.sent);$('#latency').textContent=rtt+' ms';return;}
   if(m.type==='welcome'){
-   welcomed=true;
+   welcomed=true;clearWatch();setBusy(false);hideNotice();reconnectCount=0;
    session={code:m.code,token:m.token,slot:m.slot};me=m.slot;seq=0;saveSession();connection(m.multiplayer?'Zu zweit verbunden':'Verbunden');
-   if(autoStart&&me===0){autoStart=false;send({type:'start',...pendingOptions});}
+   if(autoStart&&me===0){autoStart=false;beginRound({type:'start',...pendingOptions});}
+   else if(pendingRound&&me===0&&m.game?.runId!==pendingRound.requestId)beginRound(pendingRound);
   }
   if(m.type==='welcome'||m.type==='state'){
-   if(snapshot?.game)previousGame=snapshot.game;
-   snapshot=m;receivedAt=performance.now();
+   if(snapshot?.game)previousGame=snapshot.game;snapshot=m;receivedAt=performance.now();
    if(m.game){
+    if(pendingRound&&m.game.runId!==pendingRound.requestId)return;
+    clearWatch();awaitingGame=false;pendingRound=null;setBusy(false);hideNotice();connection(m.multiplayer?'Zu zweit verbunden':'Verbunden');
     if(m.game.tick<lastTick||(m.game.tick===0&&lastTick!==0)){history=[];resultKey='';lastRouteKey='';input.reset();}
     if(m.game.tick!==lastTick){history=recordFrame(history,m.game);lastTick=m.game.tick;}
     renderState();
-   }else{show('lobby');$('#room-code').textContent=session.code;const count=m.members.filter(p=>p.connected).length;$('#lobby-status').textContent=count+' von 2 Spielern verbunden';$('#start-room').disabled=me!==0||count<2;$('#start-room').textContent=me===0?(count<2?'Auf Mitspieler warten':'Gemeinsam starten →'):'Gastgeber startet die Runde';}
+   }else if(m.multiplayer){
+    show('lobby');$('#room-code').textContent=session.code;const count=m.members.filter(p=>p.connected).length;$('#lobby-status').textContent=count+' von 2 Spielern verbunden';$('#start-room').disabled=connecting||me!==0||count<2;$('#start-room').textContent=me===0?(count<2?'Auf Mitspieler warten':'Gemeinsam starten →'):'Gastgeber startet die Runde';
+   }else show('menu');
   }
  });
  socket.addEventListener('close',e=>{
-  if(socket!==ws||intentional)return;input.reset();connection('Verbindung unterbrochen',true);
-  if(e.code===4001){toast('Dieser Platz wurde in einem anderen Fenster geöffnet.');return;}
-  if(session){reconnectTimer=setTimeout(()=>connect({type:'resume',code:session.code,token:session.token}),1000);}else show('menu');
+  if(socket!==ws||intentional)return;clearWatch();awaitingGame=false;input.reset();input.enable(false);
+  if(!socket.failed)showIssue(e.code===4003?'Diese Adresse wurde vom Spielserver abgelehnt.':'Keine Verbindung zum Spielserver.',e.code===4001?'Dein Platz ist bereits in einem anderen Fenster geöffnet.':'Die Oberfläche ist geladen, aber die Simulation ist nicht verbunden. Prüfe die Verbindung oder lade die Seite neu.');
+  if(e.code===4001)return;
+  if(session&&reconnectCount<3){reconnectCount++;reconnectTimer=setTimeout(()=>connect({type:'resume',code:session.code,token:session.token}),Math.min(5000,1000*reconnectCount));}
+  else if(!session)show('menu');
  });
- socket.addEventListener('error',()=>connection('Server nicht erreichbar',true));
+ socket.addEventListener('error',()=>{if(socket!==ws||intentional)return;socket.failed=true;clearWatch();awaitingGame=false;showIssue('Keine Verbindung zum Spielserver.','Dein Browser konnte die Echtzeitverbindung nicht öffnen. Prüfe die Verbindung und versuche es erneut. Eine einzelne HTML-Seite reicht zum Spielen nicht aus.');});
 }
+$('#connection-retry').addEventListener('click',()=>{const attempt=session?{type:'resume',code:session.code,token:session.token}:lastAttempt;if(attempt){reconnectCount=0;connect(attempt);}});
+$('#connection-menu').addEventListener('click',()=>{disconnect();show('menu');connection('Bereit');});
+$('#connection-check').addEventListener('click',async()=>{
+ const button=$('#connection-check');button.disabled=true;const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),4000);
+ try{const response=await fetch('/health',{signal:abort.signal,cache:'no-store'});let health=null;try{health=await response.json();}catch{}
+  $('#network-message').textContent=response.status===401?'Die Vorschau benötigt eine Anmeldung. Öffne den Spiel-Link mit deinem angemeldeten Browser.':health?.ok?'Der Spielserver antwortet. Die Echtzeitverbindung fehlt noch; bitte erneut versuchen oder den Link direkt im Browser öffnen.':'Diese Adresse liefert keine Antwort des Spielservers. Öffne den vollständigen Spiel-Link; eine statische HTML-Seite betreibt keine Simulation.';
+ }catch{$('#network-message').textContent='Der Spielserver ist derzeit nicht erreichbar. Prüfe dein Netzwerk und versuche es erneut.';}finally{clearTimeout(timer);button.disabled=false;}
+});
 function options(){const seed=$('#seed').value;return{selection:$('#selection').value,mode:$('#mode').value,profile, ...(seed?{seed:Number(seed)}:{})};}
 function startSolo(){pendingOptions=options();disconnect();autoStart=true;connect({type:'create',multiplayer:false});}
 $('#solo').addEventListener('click',startSolo);
 $('#create-room').addEventListener('click',()=>{pendingOptions=options();disconnect();autoStart=false;connect({type:'create',multiplayer:true});});
 $('#join-form').addEventListener('submit',e=>{e.preventDefault();const code=$('#join-code').value.trim().toUpperCase();if(!/^[A-F0-9]{6}$/.test(code)){toast('Bitte einen sechsstelligen Raumcode eingeben.');return;}disconnect();connect({type:'join',code});});
-$('#start-room').addEventListener('click',()=>send({type:'start',...(pendingOptions||options())}));
+$('#start-room').addEventListener('click',()=>beginRound({type:'start',...(pendingOptions||options())}));
 $('#copy-link').addEventListener('click',async()=>{const link=location.origin+location.pathname+'?room='+session.code;try{await navigator.clipboard.writeText(link);toast('Einladungslink kopiert.');}catch{await openInvite(link);}});
 async function openInvite(link){$('#lobby-status').textContent=link;toast('Der Einladungslink steht jetzt unter dem Raumcode.');}
 for(const b of document.querySelectorAll('.back-menu'))b.addEventListener('click',()=>{disconnect();show('menu');connection('Bereit');});
@@ -63,7 +111,7 @@ $('#pause').addEventListener('click',togglePause);$('#resume').addEventListener(
 $('#abort').addEventListener('click',()=>{if(me===0)send({type:'abort'});});
 $('#speed').addEventListener('change',e=>send({type:'speed',value:Number(e.target.value)}));
 $('#hints').addEventListener('change',()=>{lastRouteKey='';renderState();});
-$('#retry').addEventListener('click',()=>{input.reset();send({type:'retry'});});
+$('#retry').addEventListener('click',()=>{input.reset();beginRound({type:'retry'});});
 $('#new-run').addEventListener('click',()=>{disconnect();show('menu');connection('Bereit');});
 setInterval(()=>send({type:'ping',sent:Date.now()}),2000);
 
@@ -157,5 +205,6 @@ function animate(now){
 requestAnimationFrame(animate);
 const invite=new URL(location.href).searchParams.get('room');let saved=null;
 try{saved=JSON.parse(sessionStorage.getItem('signal-session')||'null');}catch{}
+setBusy(false);
 if(saved&&(!invite||invite.toUpperCase()===saved.code)){session=saved;connect({type:'resume',...saved});}
 else if(invite&&/^[A-F0-9]{6}$/i.test(invite)){$('#join-code').value=invite;connect({type:'join',code:invite.toUpperCase()});}

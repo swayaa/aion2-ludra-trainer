@@ -9,7 +9,12 @@ import {FixedClock} from './src/time.js';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const contentType={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json'};
-export function createApp(){
+export function createApp({publicOrigin=process.env.PUBLIC_ORIGIN,previewHost=process.env.CODEX_PREVIEW_HOST}={}){
+ const allowedOrigins=new Set();
+ for(const configured of [publicOrigin,previewHost?`https://${previewHost}`:null])if(configured){
+  const parsed=new URL(configured);if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash)throw Error('PUBLIC_ORIGIN muss eine vollständige HTTP(S)-Origin ohne Pfad sein.');
+  allowedOrigins.add(parsed.origin);
+ }
  const rooms=new Map();
  const server=http.createServer(async(req,res)=>{
   try{
@@ -63,6 +68,8 @@ export function createApp(){
   }
   if(!host)throw Error('Diese Einstellung steuert der Gastgeber.');
   if(m.type==='start'||m.type==='retry'){
+   if(m.requestId!==undefined&&(typeof m.requestId!=='string'||m.requestId.length>80||!/^[a-zA-Z0-9_-]+$/.test(m.requestId)))throw Error('Ungültige Rundenanfrage.');
+   if(m.requestId&&room.g?.runId===m.requestId){broadcast(room);return;}
    if(room.multiplayer&&!room.slots[1])throw Error('Warte auf den zweiten Spieler.');
    let options=room.options;
    if(m.type==='start'){
@@ -70,7 +77,7 @@ export function createApp(){
     options={selection:['I','II','both'].includes(m.selection)?m.selection:'both',mode:['guided','practice','exam','free'].includes(m.mode)?m.mode:'guided',seed:Number.isSafeInteger(m.seed)?m.seed>>>0:randomBytes(4).readUInt32LE(),profile:validateProfile(profile)};room.options=options;
    }
    if(!options)throw Error('Noch keine Runde gestartet.');
-   room.g=createGame({...options,humanCount:room.multiplayer?2:1});
+   room.g=createGame({...options,humanCount:room.multiplayer?2:1});room.g.runId=m.requestId||randomBytes(12).toString('hex');
    for(let id=0;id<2;id++)if(room.slots[id])room.g.actors[id].connected=!!room.slots[id].ws;
    room.inputs={};room.speed=1;room.clock=new FixedClock();room.revision++;broadcast(room);return;
   }
@@ -82,7 +89,7 @@ export function createApp(){
  wss.on('connection',(ws,req)=>{
   // Same-origin browser connections only; command-line test clients may omit Origin.
   const origin=req.headers.origin;
-  if(origin){try{if(new URL(origin).host!==req.headers.host){ws.close(4003,'Fremder Ursprung');return;}}catch{ws.close(4003);return;}}
+  if(origin){try{const parsed=new URL(origin);if(parsed.host!==req.headers.host&&!allowedOrigins.has(parsed.origin)){ws.close(4003,'Fremder Ursprung');return;}}catch{ws.close(4003);return;}}
   ws.isAlive=true;ws.on('pong',()=>ws.isAlive=true);
   ws.on('message',bytes=>{try{
    const second=Math.floor(Date.now()/1000);if(ws.second!==second){ws.second=second;ws.count=0;}if(++ws.count>160)throw Error('Zu viele Eingaben.');
