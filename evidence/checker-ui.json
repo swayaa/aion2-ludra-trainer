@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T10:35:05.179Z",
+  "checkedAt": "2026-12-30T18:10:10.712Z",
   "records": [
     {
       "mode": "guided",
@@ -13,7 +13,7 @@
       ],
       "abort": true,
       "retrySameSeed": true,
-      "replay": "Abschnitt I · 0.00 s · 0,5× Wiedergabe",
+      "replay": "Bingo I · 0.04 s · 0,5× Wiedergabe",
       "profileValidation": true,
       "consoleErrors": []
     },
@@ -29,7 +29,7 @@
       ],
       "abort": true,
       "retrySameSeed": true,
-      "replay": "Abschnitt I · 0.00 s · 0,5× Wiedergabe",
+      "replay": "Bingo I · 0.00 s · 0,5× Wiedergabe",
       "profileValidation": true,
       "consoleErrors": []
     },
@@ -45,7 +45,7 @@
       ],
       "abort": true,
       "retrySameSeed": true,
-      "replay": "Abschnitt II · 0.65 s · 0,5× Wiedergabe",
+      "replay": "Bingo II · 0.62 s · 0,5× Wiedergabe",
       "profileValidation": true,
       "consoleErrors": []
     },
@@ -61,7 +61,7 @@
       ],
       "abort": true,
       "retrySameSeed": true,
-      "replay": "Abschnitt I · 0.65 s · 0,5× Wiedergabe",
+      "replay": "Bingo I · 0.63 s · 0,5× Wiedergabe",
       "profileValidation": true,
       "consoleErrors": []
     }

@@ -1,3 +1,4 @@
+import {wallGoal,wallAt,movingRows,walls,wallEnd,orbAt} from './zikel.js';
 /** Pure, deterministic simulation. Time is represented by integer 10 ms ticks. */
 export const TICK = 0.01;
 export const normalProfile = Object.freeze({
@@ -42,13 +43,19 @@ export function routesFor(stage,seed=1){
 }
 
 function prepare(g){
- g.stageTick=0;g.phaseTick=0;g.phase='countdown';g.cells=Array.from({length:36},()=>({revealed:false,at:null}));
+ delete g.wall;g.stageTick=0;g.phaseTick=0;g.phase='countdown';g.cells=Array.from({length:36},()=>({revealed:false,at:null}));
  g.routes=routesFor(g.stage,g.seed);g.safe=random(g.seed+g.stage*7919)%36;g.found=false;g.foundAt=null;g.markers=[];g.round=0;g.hazards=[];
  g.orbs=[{actor:0,x:-.35,y:1.5},{actor:1,x:6.35,y:4.5},...(g.stage===2?[{actor:2,x:1.5,y:-.35},{actor:3,x:4.5,y:6.35}]:[])].map(o=>({...o,collected:false,missed:false}));
- for(const a of g.actors){Object.assign(a,positionOf(g.routes[a.id][0]),{hp:g.profile.health,safeTicks:0,protected:false,jumpUntil:0,dodgeUntil:0,jumpReady:0,dodgeReady:0,target:null,visitedRound:-1,hitRings:[],hitBeams:[],stageErrors:[],damageTicks:0});}
+ for(const a of g.actors){Object.assign(a,positionOf(g.routes[a.id][0]),{nav:null,navKey:null,hp:g.profile.health,safeTicks:0,protected:false,jumpUntil:0,dodgeUntil:0,jumpReady:0,dodgeReady:0,target:null,visitedRound:-1,hitRings:[],hitBeams:[],stageErrors:[],damageTicks:0});}
+ if(g.stage===3){
+  g.safe=null;g.wall=wallAt(0,g.seed);
+  g.orbs=g.actors.map(a=>({actor:a.id,x:3,y:a.id%2?1:5,collected:false,missed:false}));
+  for(const a of g.actors)Object.assign(a,{x:3,y:3+(a.id%5-2)*.13});
+ }
+
 }
 export function createGame({seed=Date.now()>>>0,humanCount=1,selection='both',mode='guided',profile=normalProfile}={}){
- const g={seed:seed>>>0,profile:validateProfile(profile),tick:0,stage:selection==='II'?2:1,selection,mode,phase:'countdown',paused:false,phaseTick:0,stageTick:0,finished:false,results:[],events:[],actors:Array.from({length:10},(_,id)=>({id,bot:id>=humanCount,connected:id<humanCount,name:id<humanCount?'Du':'Echo '+(id+1),errors:[]}))};
+ const g={seed:seed>>>0,profile:validateProfile(profile),tick:0,stage:selection==='zikel'?3:selection==='II'?2:1,selection,mode,phase:'countdown',paused:false,phaseTick:0,stageTick:0,finished:false,results:[],events:[],actors:Array.from({length:10},(_,id)=>({id,bot:id>=humanCount,connected:id<humanCount,name:id<humanCount?'Du':'Echo '+(id+1),errors:[]}))};
  prepare(g);return g;
 }
 function event(g,kind,actor,details={}){g.events.push({kind,actor,tick:g.tick,time:Number((g.stageTick*TICK).toFixed(2)),stage:g.stage,...details});}
@@ -59,6 +66,7 @@ function error(g,a,code,message,key=code){
 function hurt(g,a,damage,code,message,key){if(a.dodgeUntil>g.stageTick)return;a.hp=Math.max(0,a.hp-damage);error(g,a,code,message,key);}
 export function orbFor(g,id){return g.orbs.find(o=>o.actor===id&&!o.collected&&!o.missed);}
 export function currentGoal(g,a){
+ if(g.wall)return wallGoal(g,a);
  const orb=orbFor(g,a.id),p=g.profile;
  if(orb&&g.stageTick>=ticks(g.stage===1?p.orbSpawnI:p.orbSpawnII)&&(g.found||g.stageTick>ticks(p.orbDeadline-5)))return{x:orb.x,y:orb.y,kind:'orb'};
  if(g.found)return{...positionOf(g.safe),kind:'safe'};
@@ -71,7 +79,7 @@ function steer(g,a,input){
  if(input.jump&&t>=a.jumpReady){a.jumpUntil=t+ticks(p.jumpDuration);a.jumpReady=t+ticks(p.jumpCooldown);event(g,'jump',a.id);}
  if(input.dodge&&t>=a.dodgeReady){a.dodgeUntil=t+ticks(p.dodgeDuration);a.dodgeReady=t+ticks(p.dodgeCooldown);event(g,'dodge',a.id);}
  let dx=Number(input.x)||0,dy=Number(input.y)||0;
- if(input.target&&Number.isFinite(input.target.x)&&Number.isFinite(input.target.y)&&!dx&&!dy){const target=waypoint(g,a,input.target);dx=clamp(target.x,-.55,6.55)-a.x;dy=clamp(target.y,-.55,6.55)-a.y;}
+ if(input.target&&Number.isFinite(input.target.x)&&Number.isFinite(input.target.y)&&!dx&&!dy){const target=g.wall?input.target:waypoint(g,a,input.target);dx=clamp(target.x,-.55,6.55)-a.x;dy=clamp(target.y,-.55,6.55)-a.y;}
  const norm=Math.hypot(dx,dy),step=(a.dodgeUntil>t?p.dodgeSpeed:p.speed)*TICK;
  if(norm){a.x=clamp(a.x+dx/norm*Math.min(step,norm),-.55,6.55);a.y=clamp(a.y+dy/norm*Math.min(step,norm),-.55,6.55);}
 }
@@ -98,6 +106,7 @@ function botInput(g,a){
  const input={target:{x:goal.x+offset,y:goal.y-offset}};
  const time=g.stageTick*TICK;
  input.jump=goal.kind==='orb'&&distance(a,goal)<p.orbRadius;
+ if(g.wall)return input;
  if(g.stage===2)for(const at of p.ringTimes){const r=(time-at)*p.ringSpeed,dist=distance(a,{x:3,y:3});if(r>=-.4&&Math.abs(dist-r)<.5)input.jump=true;}
  if(g.stage===1)for(let i=0;i<p.beamTimes.length;i++)if(time>p.beamTimes[i]-.2&&time<p.beamTimes[i]+p.beamDuration)input.dodge=true;
  return input;
@@ -107,7 +116,7 @@ function stageResult(g){
  for(const a of g.actors){
   const missing=g.orbs.some(o=>o.actor===a.id&&!o.collected);
   if(missing)error(g,a,'orb','Orbe verpasst: zum Kreis gehen und rechtzeitig springen.');
-  if(!a.protected)error(g,a,'late_shield',`Schutz zu spät: mindestens ${p.protect.toFixed(2)} s ohne Unterbrechung im sicheren Feld bleiben.`);
+  if(!g.wall&&!a.protected)error(g,a,'late_shield',`Schutz zu spät: mindestens ${p.protect.toFixed(2)} s ohne Unterbrechung im sicheren Feld bleiben.`);
  }
  g.results.push({stage:g.stage,safe:g.safe,actors:g.actors.map(a=>({id:a.id,hp:a.hp,errors:a.errors.filter(e=>e.stage===g.stage),protected:a.protected})),found:g.found});
  event(g,'judgement',null,{safe:g.safe});g.phase='judgement';g.phaseTick=0;
@@ -117,15 +126,16 @@ function stageResult(g){
 export function advance(previous,inputs={}){
  if(previous.paused||previous.finished||previous.phase==='aborted')return previous;
  const g=structuredClone(previous),p=g.profile;g.tick++;g.phaseTick++;
- if(g.phase==='countdown'){if(g.phaseTick>=ticks(p.countdown)){g.phase='search';g.phaseTick=0;event(g,'search',null);}return g;}
+ if(g.phase==='countdown'){if(g.phaseTick>=ticks(p.countdown)){g.phase=g.wall?'walls':'search';g.phaseTick=0;event(g,g.phase,null);}return g;}
  if(g.phase==='judgement'){
   if(g.phaseTick>=ticks(p.judgement)){
-   if(g.stage===1&&g.selection==='both'){g.phase='intermission';g.phaseTick=0;}
+   if((g.stage===1&&g.selection==='both')||(g.stage!==2&&g.selection==='progression')){g.phase='intermission';g.phaseTick=0;}
    else{g.finished=true;g.phase='result';event(g,'result',null);}
   }return g;
  }
- if(g.phase==='intermission'){if(g.phaseTick>=ticks(p.intermission)){g.stage=2;prepare(g);}return g;}
+ if(g.phase==='intermission'){if(g.phaseTick>=ticks(p.intermission)){g.stage=g.stage===1&&g.selection==='progression'?3:2;prepare(g);}return g;}
  g.stageTick++;const t=g.stageTick,time=t*TICK;
+ if(g.wall)return advanceWall(g,inputs);
  g.round=Math.min(3,Math.floor(t/ticks(p.interval)));
  for(const a of g.actors){
   const input=a.bot||!a.connected?botInput(g,a):(inputs[a.id]||{});steer(g,a,input);
@@ -177,4 +187,32 @@ export function publicState(g){
  // Never expose the unrevealed safe tile to clients.
  const state=structuredClone(g);if(!state.found&&!state.finished&&!['judgement','intermission'].includes(state.phase))state.safe=null;
  return state;
+}
+
+function advanceWall(g,inputs){
+ const t=g.stageTick,w=g.wall=wallAt(t,g.seed);
+ g.hazards=movingRows(t);
+ if(t===orbAt){g.phase='orbs';g.phaseTick=0;}
+ for(const a of g.actors){
+  steer(g,a,a.bot||!a.connected?botInput(g,a):inputs[a.id]||{});
+  const inside=Math.abs((w.vertical?a.x:a.y)-w.lane)<=walls.laneHalf;
+  if(w.age===walls.strike&&inside){
+   a.hp=0;error(g,a,'early_lane','Blitztreffer. Warte neben Orange, bis die Bahn violett wird.','strike-'+w.index);
+  }
+  if(w.age===walls.burst&&!inside){
+   a.hp=0;error(g,a,'outside','Außerhalb der Bahn. Bleib bis zum Ende des violetten Pulses darin.','burst-'+w.index);
+  }
+  for(const row of g.hazards){
+   const along=row.vertical?a.y:a.x,cross=row.vertical?a.x:a.y;
+   if(Math.abs(along-row.at)>.18||Math.abs(cross-2*Math.round(cross/2))>walls.laserHalf||a.hitBeams.includes(row.index))continue;
+   a.hitBeams.push(row.index);a.hp=Math.max(0,a.hp-walls.laserDamage);
+   error(g,a,'laser','Laser getroffen. Richte dich in einer Lücke zwischen zwei Strahlen aus.','row-'+row.index);
+  }
+  const o=g.orbs[a.id];
+  if(t>=orbAt&&!o.collected&&distance(a,o)<=g.profile.orbRadius&&a.jumpUntil>t){
+   o.collected=true;event(g,'orb',a.id);
+  }
+ }
+ if(t>=wallEnd)stageResult(g);
+ return g;
 }

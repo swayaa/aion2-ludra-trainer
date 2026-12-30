@@ -1,0 +1,58 @@
+
+> signal-garden@1.0.0 test
+> node --test tests/*.test.js
+
+✔ checker: exhaustive partition coverage for seeds including zero, both sections (40.131244ms)
+✔ checker: simultaneous lock retains each actual position, impact and damage use separate positions (8.392412ms)
+✔ checker: shield boundary is 30/31 uninterrupted ticks and does not survive reentry (4.780125ms)
+✔ checker: early discovery cannot forgive a missed orb; orb collection works during transfer (1.797656ms)
+✔ checker: exact marker interval independently observed from locks (707.838265ms)
+✔ checker: pause preserves deep state and the fixed clock consumes no catchup (1.649653ms)
+✔ checker: outside-grid impacts stay well-defined; unrevealed safe is not in public tile field (1.510914ms)
+✔ checker: dangerous floor applies periodic damage and leaving it resets the period (13.721083ms)
+✔ checker: authority rejects guest settings, duplicated input and client-side position/field claims (214.222194ms)
+✔ checker: reconnect during final judgement preserves identity, tick and result and final snapshot reaches both clients (1083.831414ms)
+✔ checker: repeated start and retry request IDs never reset a live round (441.737626ms)
+✔ checker raid: wall phases switch at the exact warning, strike and burst boundaries (5.22887ms)
+✔ checker raid: being early inside orange or outside at the violet pulse cannot be bypassed with dodge (14.036087ms)
+✔ checker raid: correct lane at pulse preserves health and final orb requires a real jump (29.549508ms)
+✔ checker raid: standalone Zikel and all three progression results have distinct stage identifiers (4615.494559ms)
+✔ checker: .25x-style duplicate transport does not evict an early error in a maximum-length two-section replay (109.139535ms)
+✔ checker: replay .5x advances exactly 100 simulation ticks over two wall seconds independent of frame spacing (1.091423ms)
+✔ checker: replay seek, backward wall time, end and empty frame windows stay bounded (0.206992ms)
+✔ all simultaneous locked markers resolve even when one reveals the safe field (19.500121ms)
+✔ leaving at impact uses the new position; no stale hit at old position (2.387023ms)
+✔ orb can be collected during transfer after an early reveal (0.586042ms)
+✔ final check rejects a player who leaves protection on the very last tick (2.640054ms)
+✔ public snapshot hides undiscovered safe tile (1.171023ms)
+✔ both sections can be completed without a human error using legal movement, jump and dodge inputs (2548.213236ms)
+✔ all route variants: ten positions, <=4 drops, exactly 36 distinct cells, every reveal 1–4 (18.654468ms)
+✔ exact interval 3.76 seconds and protection .31 seconds are profile values (5.998519ms)
+✔ model is deterministic and does not mutate prior state (21.492631ms)
+✔ hard profile unavailable; invalid timings rejected (0.464289ms)
+✔ marker locks position; later movement cannot move impact (7.125686ms)
+✔ real marker lock intervals occur every 376 fixed ticks (718.914713ms)
+✔ shield is earned after 31 continuous ticks and resets after leaving (5.291023ms)
+✔ safe field is always on board and point conversion is reversible (7.374591ms)
+✔ two actual sockets share authority, pause is exact, token reconnect retains the slot (799.529199ms)
+✔ HTTP serves only public files, imports and health (136.223335ms)
+✔ retrying a round request is idempotent and a new request starts a new round (229.015326ms)
+✔ configured public origin works when reverse proxy rewrites Host to the internal listener (61.689249ms)
+✔ unconfigured cross-origin sockets are still rejected (20.368236ms)
+✔ slow-training transport samples retain all early frames across two maximum-length sections (92.778666ms)
+✔ 0.5x replay advances by half a simulation second per real second, regardless of snapshot density (0.535306ms)
+✔ playback clamps at the last frame and supports an explicit seek position (0.911032ms)
+✔ warn earlier on approach and ignore a ring after passing through it (3.332838ms)
+✔ fixed steps retain the same 100 ticks at 1x, .5x, .25x (2.981098ms)
+✔ pause consumes no simulation time or queued catchup (0.547755ms)
+✔ Zikel · four directions, mandatory violet lane, no dodge bypass (440.845755ms)
+✔ Zikel · orange, memory, strike, entry, sweep, final orb (799.043577ms)
+✔ Progression includes all encounters once (2130.15951ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8189.995742

@@ -1,6 +1,35 @@
 # Signal Garden
 
-Ein eigenständiger 2D-Bingo-Trainer für Handy und Desktop. Zehn Suchende decken ein 6×6-Raster auf, erledigen Orb-Aufgaben und erreichen gemeinsam das Schutzfeld. Eigene Formen, eigene Texte, keine externen Assets, keine Accounts und keine kostenpflichtigen Dienste. Die Mechanik ist von der im Projektauftrag rekonstruierten Bingo-Mechanik inspiriert; es wird kein vollständiger Raid nachgebildet.
+Ein eigenständiger 2D-Raid-Trainer für Handy und Desktop. Zehn Suchende decken ein 6×6-Raster auf, erledigen Orb-Aufgaben und erreichen gemeinsam das Schutzfeld. Eigene Formen, eigene Texte, keine externen Assets, keine Accounts und keine kostenpflichtigen Dienste. Die Mechanik ist von der im Projektauftrag rekonstruierten Bingo-Mechanik inspiriert; es wird kein vollständiger Raid nachgebildet.
+
+## Himmelszitadelle
+
+![Startmenü](evidence/raid-menu-1440.png)
+
+Wähle unter **Mechanik** entweder **Zikel · Laserwände** oder **Progression · I → Zikel → II**. Geführt zeigt Zielkreise und Restzeit. In der Prüfung bleiben nur die eigentlichen Telegraphen. Für den ersten Versuch empfiehlt sich die halbe Geschwindigkeit unter „Trainingszeit“. Die Kombination ist eine eigene Übungsfolge. Der vollständige Live-Hardmode ist weiterhin unbelegt.
+
+1. Neben der orange markierten Bahn stehen bleiben. Sie verschwindet kurz. Der Blitz trifft alle, die bereits in der Bahn stehen.
+2. Nach dem Blitz ins violette Band mit den Rauten treten und bis zum Puls darin bleiben. Weder ein Sprung noch Ausweichen verhindert einen falschen Bahnwechsel.
+3. Eine Lücke zwischen den roten Laserstrahlen finden. Die Reihen kommen aus Süden, Westen, Osten und Norden. Die mittlere Lücke ist frei.
+4. Bei der letzten Wand durch die Lücke zum persönlichen Himmelsorb laufen und springen. Spieler 1 geht nach unten, Spieler 2 nach oben. Tödliche Treffer werden gewertet, die Übung läuft weiter.
+
+Die Mechanik folgt der Beschreibung im untersuchten [Normal-Trainer](https://ludra.virelai.online/). Eigene Grafik und Geometrie, kein importiertes Spielmaterial. Die Himmelszitadelle entsteht lokal mit `node scripts/sky.mjs`.
+
+### Zikel-Schätzwerte
+
+Das separate Trainingsmodul in `src/zikel.js` enthält die Konfiguration `walls` in Hundertstelsekunden. Diese Werte werden im Quelltext geändert. Das JSON im Menü steuert die gemeinsamen Bewegungs-, Sprung- und Orb-Radien sowie Bingo. Alle Zikel-Zahlen sind Näherungen für das Training.
+
+| Vorgang | Wert |
+|---|---|
+| Vorbereitung, Abstand der vier Wellen | 4,70 s, 4,00 s |
+| Sichtbares Orange, Blitz, violetter Puls ab Wellenstart | 0,55 s, 1,00 s, 2,65 s |
+| Start der Laserreihe, Dauer der Querung | 3,25 s, 1,45 s |
+| Breite der Bahn, Breite und Tiefe der Laser | 0,98, 0,64 und 0,36 Feldbreiten |
+| Laserabstand, Bahnversatz zur Mitte | 2 und 1 Feldbreiten |
+| Strafe je Wand, falsche Bahn | 30 Energie, vollständiger Energieverlust |
+| Orb-Fenster ab letzter Laserreihe | 3,40 s |
+
+Die beiden Achsen wechseln sich ab. Die Szenarionummer legt die Seite fest. Eine Bewegung per Antippen führt in Zikel direkt zum Ziel. Im Bingo weicht die Wegsuche bekannten Gefahrenfeldern aus.
 
 ## Starten
 
@@ -36,7 +65,7 @@ PUBLIC_ORIGIN=https://dein-spiel.example npm start
 
 ## Spielen
 
-1. Geführt, Üben, Prüfung oder Frei wählen; beide Abschnitte oder gezielt I/II starten. Eine optionale Szenario-Nummer macht denselben Ablauf wiederholbar.
+1. Geführt, Üben, Prüfung oder Frei wählen; Bingo, Zikel oder Progression starten. Eine optionale Szenario-Nummer macht denselben Ablauf wiederholbar.
 2. Solo startet mit neun Echos. Für Duo einen Raum öffnen, Link oder sechsstelligen Code teilen, dann gemeinsam starten. Acht Echos füllen die übrigen Positionen.
 3. Auf dem Suchfeld bis zur Sperre warten, danach aus dem Marker gehen. Nach dem Fund die Orb-Aufgabe erledigen und ins Rautenfeld wechseln.
 4. Beim eigenen Orb außerhalb des Rasters springen. In Abschnitt I diagonale Impulse meiden oder ausweichen; in II wachsende Ringpaare überspringen. Bei Ringüberlappung kann verfügbares Ausweichen den zweiten Kontakt abfangen. Aktiver Schutz hält diese Zusatzgefahren ab.
@@ -114,3 +143,13 @@ Die [unabhängige Start-Nachprüfung](CHECKER-FOLLOWUP.md) dokumentiert zusätzl
 ## Projektdokumente
 
 [Feature-Matrix und Annahmen](docs/FEATURE-MATRIX.md) · [Analyse als historische Beleglage](docs/analysis.md) · [früher Muse-Planungsprompt](prompts/muse.md). Die älteren Planungsunterlagen beschreiben die Vorgeschichte; für den ausgelieferten Umfang gelten diese README und die Feature-Matrix. Im Produkt werden weder Texte, Marken, Code noch Assets des Referenz-Simulators verwendet.
+
+
+## Zusätzliche Spieltests
+
+- `npm run test:raid` prüft alle vier sichtbaren Bahnen per Canvas-Farbwert und spielt Zikel bei 375 und 1440 Pixeln bis zum Orb und zur Auswertung.
+- `PROGRESSION=1 npm run test:checker-browser` spielt die Dreierfolge mit zwei Browserkontexten und einem Wiederverbindungsversuch. Szenario 377 enthält zwei frühe Funde. Für späte Funde und Ringpaare bleibt der separate Bingo-Test mit Szenario 1 bestehen.
+- `node tests/raid-compat.mjs` prüft die Touch-Steuerung auch bei älteren Serverständen ohne Dauerangabe.
+- `node tests/raid-replay.mjs` prüft Fehler, Replay und Moduswechsel beim selben Szenario.
+
+[Protokoll der Spieltests](PROTOKOLL.md) · [Duo-Durchlauf](evidence/progression.json) · [Zikel auf 375 Pixeln](evidence/raid-375-violet.png)

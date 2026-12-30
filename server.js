@@ -74,7 +74,7 @@ export function createApp({publicOrigin=process.env.PUBLIC_ORIGIN,previewHost=pr
    let options=room.options;
    if(m.type==='start'){
     const profile={...normalProfile};for(const key of Object.keys(normalProfile))if(m.profile&&Object.hasOwn(m.profile,key))profile[key]=m.profile[key];
-    options={selection:['I','II','both'].includes(m.selection)?m.selection:'both',mode:['guided','practice','exam','free'].includes(m.mode)?m.mode:'guided',seed:Number.isSafeInteger(m.seed)?m.seed>>>0:randomBytes(4).readUInt32LE(),profile:validateProfile(profile)};room.options=options;
+    options={selection:['I','II','both','zikel','progression'].includes(m.selection)?m.selection:'both',mode:['guided','practice','exam','free'].includes(m.mode)?m.mode:'guided',seed:Number.isSafeInteger(m.seed)?m.seed>>>0:randomBytes(4).readUInt32LE(),profile:validateProfile(profile)};room.options=options;
    }
    if(!options)throw Error('Noch keine Runde gestartet.');
    room.g=createGame({...options,humanCount:room.multiplayer?2:1});room.g.runId=m.requestId||randomBytes(12).toString('hex');

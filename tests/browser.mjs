@@ -26,7 +26,7 @@ try{
     if(jump&&a.jumpReady<=g.stageTick)await page.keyboard.press('Space');
     // While moving inward, paired contacts can fall inside the jump cooldown.
     // Use the ordinary available dodge as a human can; never change rule values.
-    if(nearbyRing&&a.jumpUntil<=g.stageTick+20&&a.dodgeReady<=g.stageTick)await page.keyboard.press('Shift');
+    if(nearbyRing&&a.jumpReady>g.stageTick&&a.jumpUntil<=g.stageTick+20&&a.dodgeReady<=g.stageTick)await page.keyboard.press('Shift');
     if(g.stage===1&&p.beamTimes.some(at=>time>at-.2&&time<at+p.beamDuration)&&a.dodgeReady<=g.stageTick)await page.keyboard.press('Shift');
     if(g.stage!==lastStage){lastStage=g.stage;await page.screenshot({path:`evidence/builder-play-${width}-stage${g.stage}.png`,fullPage:true});}
    }

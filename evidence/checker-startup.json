@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T10:40:37.389Z",
+  "checkedAt": "2026-12-30T18:11:17.616Z",
   "base": "http://127.0.0.1:3000",
   "note": "Chromium emulating iPhone viewport, touch and user agent; not an actual Safari test.",
   "observations": [
@@ -236,12 +236,12 @@
     {
       "scenario": "Running game ACK is hidden; retry resumes same run without resetting time",
       "hiddenGame": {
-        "tick": 793,
-        "runId": "mya07nxg-1"
+        "tick": 796,
+        "runId": "myagb893-1"
       },
       "visibleGame": {
-        "tick": 815,
-        "runId": "mya07nxg-1"
+        "tick": 804,
+        "runId": "myagb893-1"
       },
       "startRequests": 1,
       "problem": false
