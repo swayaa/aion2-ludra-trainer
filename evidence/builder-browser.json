@@ -1,0 +1,62 @@
+{
+  "base": "http://127.0.0.1:3001",
+  "at": "2026-12-30T02:17:24.822Z",
+  "runs": [
+    {
+      "width": 1440,
+      "readyMs": 454,
+      "errors": [],
+      "playerErrors": [],
+      "stages": [
+        {
+          "stage": 1,
+          "errors": 0
+        },
+        {
+          "stage": 2,
+          "errors": 0
+        }
+      ],
+      "resultTargets": [
+        {
+          "id": "retry",
+          "width": 380.546875,
+          "height": 56
+        },
+        {
+          "id": "new-run",
+          "width": 380.546875,
+          "height": 56
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "readyMs": 557,
+      "errors": [],
+      "playerErrors": [],
+      "stages": [
+        {
+          "stage": 1,
+          "errors": 0
+        },
+        {
+          "stage": 2,
+          "errors": 0
+        }
+      ],
+      "resultTargets": [
+        {
+          "id": "retry",
+          "width": 301,
+          "height": 56
+        },
+        {
+          "id": "new-run",
+          "width": 301,
+          "height": 56
+        }
+      ]
+    }
+  ]
+}

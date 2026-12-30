@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-30T02:16:50.615Z",
+  "viewport": "375x812",
+  "browser": "156.0.8078.79",
+  "hostCPU": "AMD EPYC 9V74 80-Core Processor",
+  "conditions": "Local HTTP, headless Chromium, emulated viewport; no real phone/network guarantee",
+  "navigation": {
+    "domContentLoadedMs": 705.2999999998137,
+    "loadMs": 732.8999999999069,
+    "resources": [
+      {
+        "name": "/style.css",
+        "bytes": 13577,
+        "durationMs": 18.200000000186265
+      },
+      {
+        "name": "/app.js",
+        "bytes": 19706,
+        "durationMs": 18.5
+      },
+      {
+        "name": "/render.js",
+        "bytes": 5670,
+        "durationMs": 28.59999999962747
+      },
+      {
+        "name": "/core/model.js",
+        "bytes": 13274,
+        "durationMs": 18.399999999906868
+      },
+      {
+        "name": "/input.js",
+        "bytes": 2848,
+        "durationMs": 28.300000000279397
+      },
+      {
+        "name": "/icon.svg",
+        "bytes": 647,
+        "durationMs": 37.299999999813735
+      }
+    ]
+  },
+  "frames": {
+    "frames": 120,
+    "seconds": 2.0165,
+    "fps": 59,
+    "maxFrameMs": 33.3
+  }
+}

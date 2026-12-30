@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-30T02:21:03.035Z",
+  "samples": [
+    {
+      "width": 375,
+      "readyMs": 689,
+      "frameStats": {
+        "frames": 102,
+        "seconds": 1.9999000000000005,
+        "fps": 50.5025251262563,
+        "p95FrameMs": 33.400000000000546
+      },
+      "widthMatch": {
+        "viewport": 375,
+        "scrollWidth": 375
+      },
+      "consoleErrors": [],
+      "environment": "local headless Chromium; viewport emulation, no physical phone claim"
+    },
+    {
+      "width": 1440,
+      "readyMs": 543,
+      "frameStats": {
+        "frames": 122,
+        "seconds": 2.0166000000000004,
+        "fps": 60.00198353664583,
+        "p95FrameMs": 16.700000000000728
+      },
+      "widthMatch": {
+        "viewport": 1440,
+        "scrollWidth": 1440
+      },
+      "consoleErrors": [],
+      "environment": "local headless Chromium; viewport emulation, no physical phone claim"
+    }
+  ]
+}

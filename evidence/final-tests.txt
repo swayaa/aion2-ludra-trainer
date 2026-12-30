@@ -1,0 +1,46 @@
+
+> signal-garden@1.0.0 test
+> node --test tests/*.test.js
+
+✔ checker: exhaustive partition coverage for seeds including zero, both sections (15.66915ms)
+✔ checker: simultaneous lock retains each actual position, impact and damage use separate positions (8.980912ms)
+✔ checker: shield boundary is 30/31 uninterrupted ticks and does not survive reentry (6.044049ms)
+✔ checker: early discovery cannot forgive a missed orb; orb collection works during transfer (1.716675ms)
+✔ checker: exact marker interval independently observed from locks (517.189597ms)
+✔ checker: pause preserves deep state and the fixed clock consumes no catchup (1.308479ms)
+✔ checker: outside-grid impacts stay well-defined; unrevealed safe is not in public tile field (1.377343ms)
+✔ checker: dangerous floor applies periodic damage and leaving it resets the period (14.582599ms)
+✔ checker: authority rejects guest settings, duplicated input and client-side position/field claims (207.518798ms)
+✔ checker: reconnect during final judgement preserves identity, tick and result and final snapshot reaches both clients (1064.783453ms)
+✔ checker: .25x-style duplicate transport does not evict an early error in a maximum-length two-section replay (198.26377ms)
+✔ checker: replay .5x advances exactly 100 simulation ticks over two wall seconds independent of frame spacing (1.17631ms)
+✔ checker: replay seek, backward wall time, end and empty frame windows stay bounded (0.447743ms)
+✔ all simultaneous locked markers resolve even when one reveals the safe field (16.850712ms)
+✔ leaving at impact uses the new position; no stale hit at old position (0.693113ms)
+✔ orb can be collected during transfer after an early reveal (0.428615ms)
+✔ final check rejects a player who leaves protection on the very last tick (3.619147ms)
+✔ public snapshot hides undiscovered safe tile (8.137623ms)
+✔ both sections can be completed without a human error using legal movement, jump and dodge inputs (1531.226241ms)
+✔ all route variants: ten positions, <=4 drops, exactly 36 distinct cells, every reveal 1–4 (21.444276ms)
+✔ exact interval 3.76 seconds and protection .31 seconds are profile values (0.310718ms)
+✔ model is deterministic and does not mutate prior state (6.478441ms)
+✔ hard profile unavailable; invalid timings rejected (0.988037ms)
+✔ marker locks position; later movement cannot move impact (4.862388ms)
+✔ real marker lock intervals occur every 376 fixed ticks (508.154874ms)
+✔ shield is earned after 31 continuous ticks and resets after leaving (4.342246ms)
+✔ safe field is always on board and point conversion is reversible (8.124127ms)
+✔ two actual sockets share authority, pause is exact, token reconnect retains the slot (718.739179ms)
+✔ HTTP serves only public files, imports and health (43.463618ms)
+✔ slow-training transport samples retain all early frames across two maximum-length sections (49.068193ms)
+✔ 0.5x replay advances by half a simulation second per real second, regardless of snapshot density (0.567344ms)
+✔ playback clamps at the last frame and supports an explicit seek position (1.602252ms)
+✔ fixed steps retain the same 100 ticks at 1x, .5x, .25x (2.699514ms)
+✔ pause consumes no simulation time or queued catchup (0.308895ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2499.940434

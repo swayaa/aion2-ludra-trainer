@@ -1,0 +1,9 @@
+{
+  "scope": "Independent actual browser replay after final replay fix; 375x812 Chromium",
+  "firstSimulationSeconds": 0.61,
+  "afterOneWallSecond": 1.12,
+  "simulationSecondsAdvanced": 0.51,
+  "expectedRate": 0.5,
+  "pageErrors": [],
+  "result": "pass"
+}

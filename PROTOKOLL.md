@@ -19,5 +19,8 @@
 | 15 · Renderoptimierung | Unnötige DOM-Textmutation bei jedem Snapshot entfernt | Checker-Nachmessung: 375px 58,5 FPS / 426 ms Load; Desktop 60 FPS / 570 ms. 60 FPS mobil bleibt Ziel statt Garantie |
 | 16 · Checker-Randfall Replay | 0,25× konnte frühe Fehler aus einem Wandzeit-Puffer verdrängen; Replaytempo hing von Snapshotdichte ab | F4 als Abnahmeblocker anerkannt. Reines Modul recordFrame/playbackStep eingeführt: Sampling und Tempo jetzt Simulationszeit-basiert |
 | 17 · Replay-Regressionsprüfungen | 2×90 s bei dichtem 0,25×-Transport, verschiedene Snapshot-Abstände, Ende und Seek | Drei neue Tests grün; nun 30 Node-Tests grün. Unabhängige Nachprüfung angefordert |
+| 18 · Unabhängige Replay-Nachprüfung | Eigene Checker-Langlauftests und echte Browserwiedergabe | Fehler F4 geschlossen; gemessen 0,51 Simulationssekunden Fortschritt je Wandsekunde bei 0,5× Wiedergabe |
+| 19 · Abnahme DoD 1–8 | Unabhängiger Checker auf Produkt-Commit aefa38e | Abgenommen. 34/34 Node-Tests, fehlerfreie Solo-/Duo-Läufe und Reconnect; CHECKER-ABNAHME.md mit Belegen |
+| 20 · Saubere Installation | npm ci, danach gesamte Node-Suite, Linkprüfung | Erfolgreich, 34/34 grün. Siehe evidence/final-tests.txt. Produktdateien seit Abnahme unverändert |
 
 Unabhängige Abnahme: CHECKER-Dateien. Die Protokollzeilen dokumentieren tatsächlich ausgeführte Prüfungen einschließlich gefundener Fehler.

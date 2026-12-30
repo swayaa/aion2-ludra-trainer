@@ -1,0 +1,191 @@
+{
+  "checkedAt": "2026-12-30T02:19:34.967Z",
+  "origin": "http://127.0.0.1:3000",
+  "tests": [
+    {
+      "name": "375px touchscreen solo complete I+II",
+      "loadMs": 365,
+      "layout": {
+        "viewport": 375,
+        "scrollWidth": 375,
+        "targets": [
+          {
+            "selector": "#jump",
+            "x": 175,
+            "y": 697.859375,
+            "width": 88,
+            "height": 96
+          },
+          {
+            "selector": "#dodge",
+            "x": 271,
+            "y": 697.859375,
+            "width": 88,
+            "height": 96
+          },
+          {
+            "selector": "#stick",
+            "x": 16,
+            "y": 687.859375,
+            "width": 116,
+            "height": 116
+          },
+          {
+            "selector": "#pause",
+            "x": 230,
+            "y": 87.28125,
+            "width": 70,
+            "height": 56
+          },
+          {
+            "selector": "#abort",
+            "x": 303,
+            "y": 87.28125,
+            "width": 56,
+            "height": 56
+          },
+          {
+            "selector": "#hints",
+            "x": 266.59375,
+            "y": 889.859375,
+            "width": 73.40625,
+            "height": 56
+          }
+        ]
+      },
+      "phases": [
+        "countdown",
+        "search",
+        "pause",
+        "found",
+        "transfer",
+        "orbs",
+        "judgement",
+        "intermission",
+        "result"
+      ],
+      "humanErrors": [],
+      "consoleErrors": [],
+      "goals": [
+        {
+          "stage": 1,
+          "t": 0.14,
+          "kind": "route",
+          "x": 5.5,
+          "y": 5.5
+        },
+        {
+          "stage": 1,
+          "t": 1.77,
+          "kind": "route",
+          "x": 4.5,
+          "y": 5.5
+        },
+        {
+          "stage": 1,
+          "t": 2.61,
+          "kind": "safe",
+          "x": 5.5,
+          "y": 1.5
+        },
+        {
+          "stage": 1,
+          "t": 4,
+          "kind": "orb",
+          "x": -0.35,
+          "y": 1.5
+        },
+        {
+          "stage": 1,
+          "t": 7.19,
+          "kind": "safe",
+          "x": 5.5,
+          "y": 1.5
+        },
+        {
+          "stage": 2,
+          "t": 0.05,
+          "kind": "route",
+          "x": 0.5,
+          "y": 2.5
+        },
+        {
+          "stage": 2,
+          "t": 1.79,
+          "kind": "route",
+          "x": 0.5,
+          "y": 3.5
+        },
+        {
+          "stage": 2,
+          "t": 5.5200000000000005,
+          "kind": "route",
+          "x": 0.5,
+          "y": 4.5
+        },
+        {
+          "stage": 2,
+          "t": 9.28,
+          "kind": "route",
+          "x": 0.5,
+          "y": 5.5
+        },
+        {
+          "stage": 2,
+          "t": 13.05,
+          "kind": "wait",
+          "x": -0.35,
+          "y": 3
+        },
+        {
+          "stage": 2,
+          "t": 13.88,
+          "kind": "orb",
+          "x": -0.35,
+          "y": 1.5
+        },
+        {
+          "stage": 2,
+          "t": 14.790000000000001,
+          "kind": "safe",
+          "x": 0.5,
+          "y": 1.5
+        }
+      ]
+    },
+    {
+      "name": "two real browser contexts I+II + reconnect at judgement",
+      "room": "520D18",
+      "reconnected": true,
+      "disconnectTick": 2701,
+      "comparedRevision": 5281,
+      "hostErrors": [],
+      "guestErrors": [],
+      "humanErrors": [
+        [],
+        []
+      ],
+      "hostPhases": [
+        "countdown",
+        "search",
+        "found",
+        "transfer",
+        "orbs",
+        "judgement",
+        "intermission",
+        "result"
+      ],
+      "guestPhases": [
+        "countdown",
+        "search",
+        "found",
+        "transfer",
+        "orbs",
+        "judgement",
+        "intermission",
+        "result"
+      ]
+    }
+  ],
+  "errors": []
+}

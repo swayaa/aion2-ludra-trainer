@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-30T02:26:54.703Z",
+  "records": [
+    {
+      "mode": "guided",
+      "selection": "I",
+      "joystick": true,
+      "pause": true,
+      "speeds": [
+        0.5,
+        0.25,
+        1
+      ],
+      "abort": true,
+      "retrySameSeed": true,
+      "replay": "Abschnitt I · 0.00 s · 0,5× Wiedergabe",
+      "profileValidation": true,
+      "consoleErrors": []
+    },
+    {
+      "mode": "practice",
+      "selection": "I",
+      "joystick": true,
+      "pause": true,
+      "speeds": [
+        0.5,
+        0.25,
+        1
+      ],
+      "abort": true,
+      "retrySameSeed": true,
+      "replay": "Abschnitt I · 0.61 s · 0,5× Wiedergabe",
+      "profileValidation": true,
+      "consoleErrors": []
+    },
+    {
+      "mode": "exam",
+      "selection": "II",
+      "joystick": true,
+      "pause": true,
+      "speeds": [
+        0.5,
+        0.25,
+        1
+      ],
+      "abort": true,
+      "retrySameSeed": true,
+      "replay": "Abschnitt II · 0.64 s · 0,5× Wiedergabe",
+      "profileValidation": true,
+      "consoleErrors": []
+    },
+    {
+      "mode": "free",
+      "selection": "I",
+      "joystick": true,
+      "pause": true,
+      "speeds": [
+        0.5,
+        0.25,
+        1
+      ],
+      "abort": true,
+      "retrySameSeed": true,
+      "replay": "Abschnitt I · 0.01 s · 0,5× Wiedergabe",
+      "profileValidation": true,
+      "consoleErrors": []
+    }
+  ],
+  "failures": []
+}
