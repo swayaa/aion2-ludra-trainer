@@ -47,3 +47,12 @@ Unabhängige Abnahme: CHECKER-Dateien. Die Protokollzeilen dokumentieren tatsäc
 - [Duo-Wiederholung bei 1×](evidence/progression.json) mit Seed 377, Desktop und 375-px-Touch-Gast. Beide durchliefen I, Zikel und II fehlerfrei. Wiederverbindung nach Tick 2703, deckungsgleicher Serverstand bei Revision 7924.
 - Ein separater älterer Testserver lieferte noch kein Feld für die Dauer der Wellenphase. Nach seiner Aktualisierung wurde auch das ältere Format im Client abgefangen. `node tests/raid-compat.mjs` entfernte die Dauer in 77 echten Servernachrichten. Der Touchbefehl bewegte die Figur von x = 3 auf x = 4,55 ohne Seitenfehler.
 - [47 Node-Tests](evidence/raid-node.txt) bestanden. [Leistungsmessung](evidence/checker-performance.json) in lokalem Chromium bei 375 und 1440 Pixeln ergab 59,5 und 60,0 Bilder/s über je zwei Sekunden. Das Menü war nach 1235 und 503 ms sichtbar.
+
+## 3D · HM-Orbs
+
+- Quelle ist das CAHOS-GAMING-Transkript. Wellenfolge, Winkel, Zeitfenster, Radien und Schadenswerte sind eigene Trainingsannahmen. Die festen Regeln und reproduzierbaren Variationen sind im README getrennt beschrieben.
+- Regeltest zunächst rot, anschließend Modell und acht unabhängige Gegenproben mit sechs Seeds. [57 bestandene Tests](evidence/temple-node.txt) einschließlich der Prüfung, dass Rot und Blau genau beim Aufprall die richtige Eingabe verlangen.
+- Im ersten Browserlauf fehlten dem Gast beim letzten blauen Orb zwei Ticks bis zur nächsten Sprungfreigabe. Die letzte Welle lässt nun 0,7 s mehr Zeit zwischen Ringen und Orb. Ein Test prüft die verbleibende Zeit beim frühesten Aufprall.
+- [Duo in zwei Chromium-Kontexten](evidence/temple.json) mit Desktop-Tastatur und 375-px-Touch. Bei Seed 42 fingen beide alle drei Orbs fehlerfrei. [Touch-Ansicht](evidence/temple-375-1.png) und [Desktop](evidence/temple-1440-1.png).
+- [Vorschau-Smoke-Test](evidence/temple-smoke.json) bei 375 × 812 Pixeln mit Wechsel von 3D über Bingo I zu Zikel, ohne horizontalen Überlauf oder Browserfehler. Kurze Messung über 70 Frames pro Modus in lokalem Chromium. Kein Test auf physischer iPhone-Hardware.
+- [Unabhängiger Solo-Test](evidence/checker-hm-ui.json) mit Seed 8 und 375 × 812 Pixeln. 3/3 Orbs, keine Fehler, Pause hielt Tick 413 an. Block und Sprung je 67,5 × 96 Pixel.

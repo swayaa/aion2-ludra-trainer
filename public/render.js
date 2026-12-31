@@ -1,12 +1,19 @@
+import {drawTemple,screen,ground} from './temple.js';
 import {paintWall,orbAt} from './walls.js';
 import {labelOf,positionOf,tileAt,TICK} from '/core/model.js';
 const colors={bg:'#0c1125',tile:'#1d2542',line:'#45527b',mint:'#67ffea',amber:'#ffbf62',red:'#f0a797',ink:'#f0f3e7'};
-export function canvasPoint(canvas,world){const r=canvas.getBoundingClientRect();return{x:r.left+(world.x+.75)/7.5*r.width,y:r.top+(world.y+.75)/7.5*r.height};}
-export function worldPoint(canvas,event){const r=canvas.getBoundingClientRect();return{x:(event.clientX-r.left)/r.width*7.5-.75,y:(event.clientY-r.top)/r.height*7.5-.75};}
+export function canvasPoint(canvas,world){const r=canvas.getBoundingClientRect();if(canvas.dataset.view==='temple'){const [x,y]=screen(world.x,world.y);return{x:r.left+x*r.width,y:r.top+y*r.height};}return{x:r.left+(world.x+.75)/7.5*r.width,y:r.top+(world.y+.75)/7.5*r.height};}
+export function worldPoint(canvas,event){const r=canvas.getBoundingClientRect();if(canvas.dataset.view==='temple')return ground((event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height);
+ return{x:(event.clientX-r.left)/r.width*7.5-.75,y:(event.clientY-r.top)/r.height*7.5-.75};}
 export function draw(canvas,g,{me=0,hints=true,target=null,positions=null}={}){
  const width=Math.max(1,canvas.clientWidth),dpr=Math.min(devicePixelRatio||1,2),size=Math.round(width*dpr);
  if(canvas.width!==size||canvas.height!==size){canvas.width=size;canvas.height=size;}
  const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,width,width);c.fillStyle=colors.bg;c.fillRect(0,0,width,width);
+ if(g?.encounter){
+  if(canvas.dataset.view!=='temple'){canvas.dataset.view='temple';canvas.setAttribute('aria-label','3D-Arena · Zielkreis auf dem Boden antippen');}
+  drawTemple(c,g,me,width,positions,hints,target);return;
+ }
+ if(canvas.dataset.view)delete canvas.dataset.view;
  const unit=width/7.5,xy=v=>(v+.75)*unit;
  const circle=(x,y,r,fill,stroke,line=1)=>{c.beginPath();c.arc(xy(x),xy(y),r*unit,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.lineWidth=line;c.strokeStyle=stroke;c.stroke();}};
  c.textAlign='center';c.textBaseline='middle';

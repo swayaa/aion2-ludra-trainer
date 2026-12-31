@@ -64,7 +64,7 @@ export function createApp({publicOrigin=process.env.PUBLIC_ORIGIN,previewHost=pr
    const x=Number.isFinite(m.x)?m.x:0,y=Number.isFinite(m.y)?m.y:0,n=Math.max(1,Math.hypot(x,y));
    const target=m.target&&Number.isFinite(m.target.x)&&Number.isFinite(m.target.y)?{x:Math.max(-.55,Math.min(6.55,m.target.x)),y:Math.max(-.55,Math.min(6.55,m.target.y))}:null;
    const old=room.inputs[ws.slot]||{};
-   room.inputs[ws.slot]={x:x/n,y:y/n,target,jump:!!m.jump||!!old.jump,dodge:!!m.dodge||!!old.dodge,at:Date.now(),seq:m.seq};return;
+   room.inputs[ws.slot]={x:x/n,y:y/n,target,block:m.block===true,jump:!!m.jump||!!old.jump,dodge:!!m.dodge||!!old.dodge,at:Date.now(),seq:m.seq};return;
   }
   if(!host)throw Error('Diese Einstellung steuert der Gastgeber.');
   if(m.type==='start'||m.type==='retry'){
@@ -74,7 +74,7 @@ export function createApp({publicOrigin=process.env.PUBLIC_ORIGIN,previewHost=pr
    let options=room.options;
    if(m.type==='start'){
     const profile={...normalProfile};for(const key of Object.keys(normalProfile))if(m.profile&&Object.hasOwn(m.profile,key))profile[key]=m.profile[key];
-    options={selection:['I','II','both','zikel','progression'].includes(m.selection)?m.selection:'both',mode:['guided','practice','exam','free'].includes(m.mode)?m.mode:'guided',seed:Number.isSafeInteger(m.seed)?m.seed>>>0:randomBytes(4).readUInt32LE(),profile:validateProfile(profile)};room.options=options;
+    options={selection:['I','II','both','zikel','progression','orbs'].includes(m.selection)?m.selection:'both',mode:['guided','practice','exam','free'].includes(m.mode)?m.mode:'guided',seed:Number.isSafeInteger(m.seed)?m.seed>>>0:randomBytes(4).readUInt32LE(),profile:validateProfile(profile)};room.options=options;
    }
    if(!options)throw Error('Noch keine Runde gestartet.');
    room.g=createGame({...options,humanCount:room.multiplayer?2:1});room.g.runId=m.requestId||randomBytes(12).toString('hex');
@@ -105,7 +105,7 @@ export function createApp({publicOrigin=process.env.PUBLIC_ORIGIN,previewHost=pr
    if(!room.g||room.g.finished)continue;
    const count=room.clock.update(elapsed,room.speed,room.suspended||room.g.paused);
    for(let i=0;i<count;i++){
-    for(const input of Object.values(room.inputs))if(Date.now()-input.at>400){input.x=0;input.y=0;}
+    for(const input of Object.values(room.inputs))if(Date.now()-input.at>400){input.x=0;input.y=0;input.block=false;}
     room.g=advance(room.g,room.inputs);
     for(const input of Object.values(room.inputs)){input.jump=false;input.dodge=false;}
    }

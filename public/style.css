@@ -80,3 +80,11 @@ body:has(#play:not([hidden])) main{padding-top:8px;max-width:1150px}
 #cast::-moz-progress-bar{background:var(--fill)}
 #impact{position:absolute;left:50%;transform:translateX(-50%);bottom:7%;font-size:13px;font-weight:650;border:1px solid currentColor;border-radius:4px;padding:4px 12px;color:#ffadad;background:#1f1024eb;pointer-events:none;white-space:nowrap}
 #impact[data-ok=true]{color:var(--mint);background:#09162aee}
+#block.active{color:#ffe49e;background:#63373c;border-color:var(--amber);box-shadow:0 0 15px #f0bf5950}
+#block{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#play[data-stage="4"] #route{min-height:36px;color:var(--amber)}
+@media(max-width:850px){
+ #play[data-stage="4"] .action-button{width:clamp(56px,18vw,82px);padding:2px;font-size:10px}
+ #play[data-stage="4"] .stick{width:90px;flex-basis:90px;height:90px}
+ #play[data-stage="4"] .action-controls{gap:4px}
+}

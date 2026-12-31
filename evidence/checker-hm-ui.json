@@ -1,0 +1,141 @@
+{
+  "checkedAt": "2026-12-31T05:14:29.722Z",
+  "url": "http://127.0.0.1:3012/?training=orbs",
+  "errors": [],
+  "actions": [
+    {
+      "kind": "block-hold",
+      "tick": 370
+    },
+    {
+      "kind": "block-release",
+      "tick": 402
+    },
+    {
+      "kind": "block-hold",
+      "tick": 421
+    },
+    {
+      "kind": "block-release",
+      "tick": 842
+    },
+    {
+      "kind": "block-hold",
+      "tick": 1035
+    },
+    {
+      "kind": "block-release",
+      "tick": 1562
+    },
+    {
+      "kind": "block-hold",
+      "tick": 1757
+    },
+    {
+      "kind": "block-release",
+      "tick": 1996
+    },
+    {
+      "kind": "jump-tap",
+      "index": 2,
+      "age": 256
+    },
+    {
+      "kind": "jump-tap",
+      "index": 2,
+      "age": 266
+    },
+    {
+      "kind": "block-hold",
+      "tick": 2104
+    },
+    {
+      "kind": "block-release",
+      "tick": 2141
+    },
+    {
+      "kind": "jump-tap",
+      "index": 2,
+      "age": 401
+    },
+    {
+      "kind": "block-hold",
+      "tick": 2248
+    },
+    {
+      "kind": "block-release",
+      "tick": 2359
+    }
+  ],
+  "waves": [
+    {
+      "index": 0,
+      "age": 43,
+      "orb": {
+        "x": 5.15,
+        "y": 3,
+        "color": "red"
+      },
+      "boss": {
+        "x": 3,
+        "y": 3,
+        "dx": 1,
+        "dy": 0
+      }
+    },
+    {
+      "index": 1,
+      "age": 3,
+      "orb": {
+        "x": 4.520279579551078,
+        "y": 4.520279579551077,
+        "color": "red"
+      },
+      "boss": {
+        "x": 3,
+        "y": 3,
+        "dx": 0.7071067811865476,
+        "dy": 0.7071067811865475
+      }
+    },
+    {
+      "index": 2,
+      "age": 5,
+      "orb": {
+        "x": 3,
+        "y": 5.15,
+        "color": "red"
+      },
+      "boss": {
+        "x": 3,
+        "y": 3,
+        "dx": 6.123233995736766e-17,
+        "dy": 1
+      }
+    }
+  ],
+  "verdict": "pass",
+  "targets": [
+    {
+      "id": "block",
+      "width": 67.5,
+      "height": 96
+    },
+    {
+      "id": "jump",
+      "width": 67.5,
+      "height": 96
+    }
+  ],
+  "pause": {
+    "tick": 413,
+    "preserved": true
+  },
+  "result": {
+    "finished": true,
+    "catches": 3,
+    "errors": [],
+    "summary": "1 Abschnitt · 0 Lernmomente · Szenario 8",
+    "card": "HM-Orbs\n✓ Fehlerfrei · 3 / 3 Orbs"
+  }
+}

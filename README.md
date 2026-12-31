@@ -1,6 +1,24 @@
 # Signal Garden
 
-Ein eigenständiger 2D-Raid-Trainer für Handy und Desktop. Zehn Suchende decken ein 6×6-Raster auf, erledigen Orb-Aufgaben und erreichen gemeinsam das Schutzfeld. Eigene Formen, eigene Texte, keine externen Assets, keine Accounts und keine kostenpflichtigen Dienste. Die Mechanik ist von der im Projektauftrag rekonstruierten Bingo-Mechanik inspiriert; es wird kein vollständiger Raid nachgebildet.
+Ein eigenständiger Raid-Trainer für Handy und Desktop. Zehn Suchende decken ein 6×6-Raster auf, erledigen Orb-Aufgaben und erreichen gemeinsam das Schutzfeld. Eigene Formen, eigene Texte, keine externen Assets, keine Accounts und keine kostenpflichtigen Dienste. Die Mechanik ist von der im Projektauftrag rekonstruierten Bingo-Mechanik inspiriert; es wird kein vollständiger Raid nachgebildet.
+
+## 3D · HM-Orbs
+
+Über `/?training=orbs` direkt im Menü auswählen. Desktop nutzt F zum Blocken, auf dem Handy die Taste **Block** gedrückt halten. Der goldene Pfeil zeigt vom Boss zum Kopf. Ziel ist jeweils der doppelt umrandete Kreis am Boden. Rot beim Aufprall am Boden blocken, Blau im Sprung fangen. Während eines Sprungs oder Ausweichens setzt der Block aus. Ein gehaltenes F aktiviert ihn nach der Landung wieder.
+
+![Orbtraining](evidence/temple-1440-1.png)
+
+| Welle | Verteilung | Aufgabe |
+|---|---|---|
+| 1 | Rot an Kopf und Schwanz, vier blaue Orbs | Blickrichtung lesen und Block halten |
+| 2 | Erneut zwei rote und vier blaue Orbs | Auf dem Weg zum neuen Ziel den Wirbeln ausweichen |
+| 3 | Ein roter Orb vorn, vier blaue Orbs | Beide Ringe überspringen, dann Rot blocken oder als Gast Blau fangen |
+
+Grundlage ist das [Transkript von CAHOS GAMING ab etwa 32:30](https://www.youtube.com/watch?v=tl_2YQr8zYo&t=1950s). Es beschreibt die roten Orbs relativ zum Boss, die Kombination mit Wirbeln und die Orbanzahl in der zweiten Phase. Eine bildgenaue Vermessung liegt nicht vor. Die Dreierfolge verdichtet die Mechaniken zu einer Übung. Gewertet wird die persönliche Aufgabe. Der Raid kann nach Fehlern weitertrainieren.
+
+**Annahmen** in `src/encounter.js` und `src/model.js` sind acht mögliche Blickrichtungen, Rollenverteilung, Platzierung und Abstand der blauen Orbs (2,92), rote Radien (2,15 bis 2,59), Arenagrenze (3,74), zwei rotierende Wirbel (Bahnradius 1,26, Trefferradius 0,4, je 18 Schaden, 1,2 rad/s) und sämtliche Zeiten. Wellen dauern 7,2 s, der Orb landet nach 5,3–5,9 s bzw. 6,0–6,6 s. Ringstarts bei 1,95 und 3,40 s mit Geschwindigkeit 2,4. Einheiten sind Feldbreiten und Sekunden. Die Szenarionummer reproduziert den gesamten Ablauf, ein leeres Feld erzeugt ein neues Szenario. Bewegungswerte, Orb-Radius, Orb-Schaden, Ringbreite und Ringschaden stammen aus dem editierbaren Trainingsprofil.
+
+Die feste orthografische Kamera projiziert selbst erstellte 3D-Meshes auf Canvas. Der Renderer sortiert Flächen nach Tiefe und zeichnet die eigene Figur zuletzt. Bingo und Zikel behalten ihre Draufsicht. Es gibt keine importierten Assets. Für die UI-Tests bei laufendem Server `node tests/temple-browser.mjs` und `node tests/temple-smoke.mjs` ausführen.
 
 ## Himmelszitadelle
 

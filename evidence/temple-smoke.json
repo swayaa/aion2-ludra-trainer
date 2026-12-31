@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "selection": "orbs",
+      "fps": 60,
+      "overflow": false
+    },
+    {
+      "selection": "I",
+      "fps": 60,
+      "overflow": false
+    },
+    {
+      "selection": "zikel",
+      "fps": 60,
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

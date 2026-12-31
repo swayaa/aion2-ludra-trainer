@@ -1,7 +1,7 @@
 import {ringWarning} from './ring-cue.js';
 import {wallCue} from './walls.js';
 import {wallEnd,orbAt} from '/core/zikel.js';
-const stageName=id=>['','Bingo I','Bingo II','Zikel'][id];
+const stageName=id=>['','Bingo I','Bingo II','Zikel','HM-Orbs'][id];
 import {normalProfile,validateProfile,labelOf,positionOf,tileAt,TICK,orbFor} from '/core/model.js';
 import {recordFrame,playbackStep} from '/core/replay.js';
 import {draw} from './render.js';
@@ -10,7 +10,7 @@ const $=selector=>document.querySelector(selector);
 const put=(selector,value)=>{const el=$(selector),text=String(value);if(el.textContent!==text)el.textContent=text;};
 const names={walls:'Laserwände',countdown:'Countdown',search:'Suchphase',found:'Fund',transfer:'Wechsel',orbs:'Orb-Phase',judgement:'Abschlussprüfung',intermission:'Nächster Abschnitt',result:'Auswertung',aborted:'Abbruch'};
 const modes={guided:'Geführt',practice:'Üben',exam:'Prüfung',free:'Frei'};
-const errorNames={early_lane:'Blitztreffer',outside:'Bahn verpasst',laser:'Lasertreffer',wrong_field:'Falsches Feld',early_move:'Zu früh gewechselt',late_move:'Zu spät gewechselt',orb:'Orbe verpasst',late_shield:'Schutz zu spät',danger:'Gefährlicher Boden',beam:'Impuls getroffen',ring:'Ring getroffen'};
+const errorNames={blue:'Sprung verpasst',block:'Block fehlt',storm:'Wirbel getroffen',early_lane:'Blitztreffer',outside:'Bahn verpasst',laser:'Lasertreffer',wrong_field:'Falsches Feld',early_move:'Zu früh gewechselt',late_move:'Zu spät gewechselt',orb:'Orbe verpasst',late_shield:'Schutz zu spät',danger:'Gefährlicher Boden',beam:'Impuls getroffen',ring:'Ring getroffen'};
 let profile=structuredClone(normalProfile),ws=null,session=null,snapshot=null,previousGame=null,receivedAt=0,me=0,seq=0,intentional=false,reconnectTimer=null,autoStart=false,resultKey='',pendingOptions=null,history=[],lastTick=-1,lastStage=0,roundKey='',lastRouteKey='',rtt=0;
 let replayFrames=[],replayIndex=0,replayPlaying=false,replayAt=0,replayCursor=0;
 let connecting=false,awaitingGame=false,watchTimer=null,lastAttempt=null,reconnectCount=0,pendingRound=null,roundSequence=0;
@@ -103,7 +103,8 @@ $('#connection-check').addEventListener('click',async()=>{
 function options(){const seed=$('#seed').value;return{selection:$('#selection').value,mode:$('#mode').value,profile, ...(seed?{seed:Number(seed)}:{})};}
 $('#selection').addEventListener('change',()=>{
  const choice=$('#selection').value;
- put('#mechanic-info',({zikel:'Vier Laserwände und ein Himmelsorb. Orange meiden, bei Violett eintreten.',progression:'Bingo I → Zikel → Bingo II. Übungsfolge mit Schätzwerten, kein bestätigter Hardmode.',I:'Suchroute, Orb und diagonale Impulse.',II:'Suchroute, Orb und doppelte Schockwellen.'})[choice]||'Beide Bingo-Phasen mit zehn Spielern und einem Schutzfeld.');
+ put('.setup .tag',choice==='orbs'?'HM · DRILL':'NORMAL · v1');
+ put('#mechanic-info',({orbs:'Drei Wellen mit wechselnder Blickrichtung. Rot blocken, Blau im Sprung fangen.',zikel:'Vier Laserwände und ein Himmelsorb. Orange meiden, bei Violett eintreten.',progression:'Bingo I → Zikel → Bingo II. Übungsfolge mit Schätzwerten, kein bestätigter Hardmode.',I:'Suchroute, Orb und diagonale Impulse.',II:'Suchroute, Orb und doppelte Schockwellen.'})[choice]||'Beide Bingo-Phasen mit zehn Spielern und einem Schutzfeld.');
 });
 function startSolo(){pendingOptions=options();disconnect();autoStart=true;connect({type:'create',multiplayer:false});}
 $('#solo').addEventListener('click',startSolo);
@@ -133,6 +134,17 @@ $('#profile-reset').addEventListener('click',()=>{$('#profile-json').value=JSON.
 
 function routeInstruction(g,a,hints){
  if(g.phase==='intermission')return {title:'Abschnitt abgeschlossen',detail:'Die nächste Mechanik beginnt gleich.'};
+ if(g.encounter){
+  const w=g.encounter,o=g.orbs[me],left=w.impact-w.age;
+  const time=(Math.max(0,left)*.01).toFixed(1)+' s';
+  if(left<=0)return {title:o.collected?'Orb gesichert':'Orb verloren',detail:w.index<2?'Neue Blickrichtung folgt.':'Letzte Welle beendet.'};
+  if(!hints)return {title:o.role+' · '+time,detail:'Aufprall in '+time};
+  if(g.hazards.some(h=>h.type==='ring'&&!a.hitRings.includes(h.id)&&Math.abs(Math.hypot(a.x-3,a.y-3)-h.radius)<.91)&&a.jumpUntil<=g.stageTick)
+   return {title:'Ring überspringen!',detail:'Nach der Landung wieder zum Orb.'};
+  const action=o.color==='red'?'Block halten':left<=48?'Jetzt springen!':'Sprung vorbereiten';
+  const near=Math.hypot(a.x-o.x,a.y-o.y)<=g.profile.orbRadius;
+  return {title:o.role+' · '+time,detail:(near?action:'Zum markierten Kreis · '+action)+(w.index===1?' · Wirbel meiden':'')};
+ }
  if(g.wall)return wallCue(g,a,hints);
  const t=g.stageTick*TICK,p=g.profile,orb=orbFor(g,a.id),spawn=t>=(g.stage===1?p.orbSpawnI:p.orbSpawnII);
  if(!hints)return{title:g.phase==='countdown'?'Deine Route merken.':names[g.phase]+'.',detail:g.phase==='countdown'?'Bereite deine Suchroute und Orb-Aufgabe vor.':'Beobachte Marker, Orbe und Gefahren im Spielfeld.'};
@@ -157,10 +169,13 @@ function renderState(){
  const hints=$('#hints').checked&&g.mode!=='exam';$('#hints').disabled=g.mode==='exam';$('#hints').closest('label').hidden=g.mode==='exam';
  put('#session-kind',modes[g.mode].toUpperCase()+' / '+(snapshot.multiplayer?'DUO':'SOLO + 9 ECHOS'));
  const phase=g.paused?'pause':g.phase;if($('#play').dataset.phase!==phase)$('#play').dataset.phase=phase;if($('#play').dataset.stage!==String(g.stage))$('#play').dataset.stage=String(g.stage);
- put('#stage-label',g.wall?(g.wall.index+1)+' / 4':g.stage===1?'I':'II');
- put('#stage-kind',g.wall?'WELLE':'ABSCHNITT');
+ const w=g.encounter;
+ $('#block').hidden=!w;$('#block').classList.toggle('active',!!a.blocking);
+ put('#profile-label',w?'HM-Übung · Schätzwerte':'NORMAL v1 · Schätzwerte');
+ put('#stage-label',w?(w.index+1)+' / 3':g.wall?(g.wall.index+1)+' / 4':g.stage===1?'I':'II');
+ put('#stage-kind',w||g.wall?'WELLE':'ABSCHNITT');
  put('.session-heading h1',stageName(g.stage));
- put('#legend',g.wall?'◇ Violett · Schutz':'◇ Schutzfeld');
+ put('#legend',w?'Rot · F halten':g.wall?'◇ Violett · Schutz':'◇ Schutzfeld');
  const nextZ=g.selection==='progression'&&g.stage===1;
  const bar=$('#cast');
  const cycle=Math.round(g.profile.interval/TICK),lock=Math.round(g.profile.lock/TICK),elapsed=g.stageTick%cycle;
@@ -171,8 +186,12 @@ function renderState(){
  bar.max=g.wall?(g.wall.duration??Math.max(1,g.wall.until)):g.found?Math.round(g.profile.stageDuration/TICK)-g.foundAt:locked?Math.round(g.profile.impact/TICK)-lock:lock;
  bar.value=Math.max(0,remain);
 
- put('#phase-label',g.paused?'PAUSE':names[g.phase].toUpperCase());
- const left=Math.max(0,(g.wall?wallEnd*TICK:g.profile.stageDuration)-g.stageTick*TICK);put('#clock',left.toFixed(1)+' s');
+ if(w){
+  bar.max=w.impact;bar.value=Math.max(0,w.impact-w.age);
+  bar.dataset.color=g.orbs[me].color==='red'?'red':'mint';
+ }
+ put('#phase-label',g.paused?'PAUSE':w?'AUFPRALL':names[g.phase].toUpperCase());
+ const left=w?Math.max(0,w.impact-w.age)*TICK:Math.max(0,(g.wall?wallEnd*TICK:g.profile.stageDuration)-g.stageTick*TICK);put('#clock',left.toFixed(1)+' s');
  $('#hp').max=g.profile.health;$('#hp').value=a.hp;put('#hp-label',a.hp);
  put('#player-id',String(me+1).padStart(2,'0'));
  $('#pause').disabled=!host;$('#abort').disabled=!host;$('#speed').disabled=!host;$('#speed').value=String(snapshot.speed);
@@ -180,7 +199,12 @@ function renderState(){
  put('#online-room',snapshot.multiplayer?`Raum ${session.code} · ${snapshot.members.filter(m=>m.connected).length}/2 verbunden · ${host?'Du steuerst Pause und Tempo.':'Gastgeber steuert Pause und Tempo.'}`:'Einzelspieler · alle Echos folgen eigenen Routen.');
  const i=routeInstruction(g,a,hints);put('#instruction',i.title);put('#detail',i.detail);put('#compact-instruction',i.title);put('#compact-detail',i.detail);
  const rkey=g.stage+'-'+hints+'-'+g.round+'-'+g.found+'-'+(g.phase==='countdown')+'-'+g.routes[me].join(',');
- if(g.wall){
+ if(w){
+  put('#route',['Phase 1 · Kopf & Schwanz','Phase 1 · Wirbel','Phase 2 · Doppelring'][w.index]);
+  put('#orb-task',a.catches+' / 3 Orbs gefangen');
+  put('#shield-status',a.blocking?'◇ Block aktiv':'◇ Block mit F halten');
+  $('#shield-status').classList.toggle('ready',a.blocking);
+ }else if(g.wall){
   put('#route','Welle '+(g.wall.index+1)+' / 4 · S → W → O → N');
   put('#orb-task',g.orbs[me].collected?'✓ Himmelsorb gesichert':g.stageTick>=orbAt?'↑ Am Orb springen':'Himmelsorb in Welle 4');
   put('#shield-status','Orange meiden · Violett betreten');
@@ -193,7 +217,7 @@ function renderState(){
  }
  const overlay=$('#arena-overlay'),overlayOn=g.paused||['countdown','intermission'].includes(g.phase)||snapshot.suspended;
  overlay.hidden=!overlayOn;$('#resume').hidden=!g.paused||!host;
- if(overlayOn){$('#overlay-kicker').textContent=g.paused?'DURCHATMEN':g.phase==='intermission'?'NÄCHSTE MECHANIK':'BEREIT MACHEN';$('#overlay-title').textContent=g.paused?'Pause':g.phase==='intermission'?(nextZ?'Zikel':'II'):Math.max(1,Math.ceil(g.profile.countdown-g.phaseTick*TICK));$('#overlay-text').textContent=g.paused?'Die Simulationszeit steht für alle still.':g.phase==='intermission'?(nextZ?'Orange merken. Bei Violett eintreten.':'Neue Route. Ringpaare überspringen.'):g.wall?'Orange meiden · Violett betreten · Laserlücke finden':(g.mode==='exam'?'Route '+g.routes[me].map(labelOf).join(' → '):'Startfeld '+labelOf(g.routes[me][0])+' · danach bis zur Sperre warten.');}
+ if(overlayOn){$('#overlay-kicker').textContent=g.paused?'DURCHATMEN':g.phase==='intermission'?'NÄCHSTE MECHANIK':'BEREIT MACHEN';$('#overlay-title').textContent=g.paused?'Pause':g.phase==='intermission'?(nextZ?'Zikel':'II'):Math.max(1,Math.ceil(g.profile.countdown-g.phaseTick*TICK));$('#overlay-text').textContent=g.paused?'Die Simulationszeit steht für alle still.':g.phase==='intermission'?(nextZ?'Orange merken. Bei Violett eintreten.':'Neue Route. Ringpaare überspringen.'):w?'Goldener Pfeil = Kopf. Zum markierten Boden laufen und bei Rot Block halten.':g.wall?'Orange meiden · Violett betreten · Laserlücke finden':(g.mode==='exam'?'Route '+g.routes[me].map(labelOf).join(' → '):'Startfeld '+labelOf(g.routes[me][0])+' · danach bis zur Sperre warten.');}
  input.enable(!overlayOn&&!document.querySelector('dialog[open]'));
  for(const [id,ready]of [['jump',a.jumpReady],['dodge',a.dodgeReady]]){$('#'+id).classList.toggle('cooldown',ready>g.stageTick);put('#'+id+' small',ready>g.stageTick?((ready-g.stageTick)*TICK).toFixed(1)+' s':id==='jump'?'Leertaste':'Umschalt');}
  const events=g.events.filter(e=>e.kind==='found'||e.kind==='orb'&&e.actor===me||e.kind==='error'&&e.actor===me).slice(-5).reverse(),feed=$('#live-feed');
@@ -212,7 +236,7 @@ function renderResults(g){
  $('#result-title').textContent=aborted?'Für heute unterbrochen.':errors.length?'Auswertung':'Training bestanden.';
  $('#result-summary').textContent=aborted?'Die Runde wurde vom Gastgeber abgebrochen. Du kannst dasselbe Szenario erneut starten.':`${g.results.length} Abschnitt${g.results.length===1?'':'e'} · ${errors.length} Lernmoment${errors.length===1?'':'e'} · Szenario ${g.seed}`;
  $('#retry').disabled=me!==0;$('#retry').textContent=me===0?'Szenario wiederholen ↻':'Gastgeber kann wiederholen';
- const stages=$('#result-stages');stages.replaceChildren();for(const r of g.results){const card=document.createElement('div');card.className='stage-card';const strong=document.createElement('strong');strong.textContent=stageName(r.stage);card.append(strong,document.createTextNode(`${r.actors[me].errors.length===0?'✓ Fehlerfrei':r.actors[me].errors.length+' Lernmomente'} · ${r.stage===3?'4 Wellen':'Schutzfeld '+labelOf(r.safe)}`));stages.append(card);}
+ const stages=$('#result-stages');stages.replaceChildren();for(const r of g.results){const card=document.createElement('div');card.className='stage-card';const strong=document.createElement('strong');strong.textContent=stageName(r.stage);card.append(strong,document.createTextNode(`${r.actors[me].errors.length===0?'✓ Fehlerfrei':r.actors[me].errors.length+' Lernmomente'} · ${r.stage===4?r.actors[me].catches+' / 3 Orbs':r.stage===3?'4 Wellen':'Schutzfeld '+labelOf(r.safe)}`));stages.append(card);}
  const list=$('#errors');list.replaceChildren();if(!errors.length){const p=document.createElement('p');p.className='success-note';p.textContent=aborted?'Bis zum Abbruch keine Lernmomente erfasst.':'✓ Alle Aufgaben fehlerfrei abgeschlossen.';list.append(p);}
  for(const e of errors){const row=document.createElement('div');row.className='error-item';const text=document.createElement('div'),time=document.createElement('time'),p=document.createElement('p'),b=document.createElement('button');time.textContent=`${stageName(e.stage)} · ${e.time.toFixed(2)} s`;p.textContent=e.message;text.append(time,p);b.textContent='↺ Replay';b.addEventListener('click',()=>openReplay(e));row.append(text,b);list.append(row);}
 }
@@ -243,8 +267,12 @@ function animate(now){
  }
 }
 requestAnimationFrame(animate);
+const requested=new URL(location.href).searchParams.get('training');
+if(requested==='orbs'){
+ $('#selection').value=requested;$('#selection').dispatchEvent(new Event('change'));
+}
 const invite=new URL(location.href).searchParams.get('room');let saved=null;
 try{saved=JSON.parse(sessionStorage.getItem('signal-session')||'null');}catch{}
 setBusy(false);
-if(saved&&(!invite||invite.toUpperCase()===saved.code)){session=saved;connect({type:'resume',...saved});}
+if(requested!=='orbs'&&saved&&(!invite||invite.toUpperCase()===saved.code)){session=saved;connect({type:'resume',...saved});}
 else if(invite&&/^[A-F0-9]{6}$/i.test(invite)){$('#join-code').value=invite;connect({type:'join',code:invite.toUpperCase()});}

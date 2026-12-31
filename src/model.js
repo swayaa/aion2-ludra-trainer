@@ -1,3 +1,4 @@
+import {drill,drillEnd,beginWave,weather} from './encounter.js';
 import {wallGoal,wallAt,movingRows,walls,wallEnd,orbAt} from './zikel.js';
 /** Pure, deterministic simulation. Time is represented by integer 10 ms ticks. */
 export const TICK = 0.01;
@@ -47,6 +48,13 @@ function prepare(g){
  g.routes=routesFor(g.stage,g.seed);g.safe=random(g.seed+g.stage*7919)%36;g.found=false;g.foundAt=null;g.markers=[];g.round=0;g.hazards=[];
  g.orbs=[{actor:0,x:-.35,y:1.5},{actor:1,x:6.35,y:4.5},...(g.stage===2?[{actor:2,x:1.5,y:-.35},{actor:3,x:4.5,y:6.35}]:[])].map(o=>({...o,collected:false,missed:false}));
  for(const a of g.actors){Object.assign(a,positionOf(g.routes[a.id][0]),{nav:null,navKey:null,hp:g.profile.health,safeTicks:0,protected:false,jumpUntil:0,dodgeUntil:0,jumpReady:0,dodgeReady:0,target:null,visitedRound:-1,hitRings:[],hitBeams:[],stageErrors:[],damageTicks:0});}
+ if(g.stage===4){
+  g.safe=null;beginWave(g,0);
+  for(const a of g.actors){
+   const angle=(a.id*2*Math.PI/10);
+   Object.assign(a,{x:3+1.65*Math.cos(angle),y:3+1.65*Math.sin(angle),blocking:false,catches:0});
+  }
+ }
  if(g.stage===3){
   g.safe=null;g.wall=wallAt(0,g.seed);
   g.orbs=g.actors.map(a=>({actor:a.id,x:3,y:a.id%2?1:5,collected:false,missed:false}));
@@ -55,7 +63,7 @@ function prepare(g){
 
 }
 export function createGame({seed=Date.now()>>>0,humanCount=1,selection='both',mode='guided',profile=normalProfile}={}){
- const g={seed:seed>>>0,profile:validateProfile(profile),tick:0,stage:selection==='zikel'?3:selection==='II'?2:1,selection,mode,phase:'countdown',paused:false,phaseTick:0,stageTick:0,finished:false,results:[],events:[],actors:Array.from({length:10},(_,id)=>({id,bot:id>=humanCount,connected:id<humanCount,name:id<humanCount?'Du':'Echo '+(id+1),errors:[]}))};
+ const g={seed:seed>>>0,profile:validateProfile(profile),tick:0,stage:selection==='orbs'?4:selection==='zikel'?3:selection==='II'?2:1,selection,mode,phase:'countdown',paused:false,phaseTick:0,stageTick:0,finished:false,results:[],events:[],actors:Array.from({length:10},(_,id)=>({id,bot:id>=humanCount,connected:id<humanCount,name:id<humanCount?'Du':'Echo '+(id+1),errors:[]}))};
  prepare(g);return g;
 }
 function event(g,kind,actor,details={}){g.events.push({kind,actor,tick:g.tick,time:Number((g.stageTick*TICK).toFixed(2)),stage:g.stage,...details});}
@@ -66,6 +74,7 @@ function error(g,a,code,message,key=code){
 function hurt(g,a,damage,code,message,key){if(a.dodgeUntil>g.stageTick)return;a.hp=Math.max(0,a.hp-damage);error(g,a,code,message,key);}
 export function orbFor(g,id){return g.orbs.find(o=>o.actor===id&&!o.collected&&!o.missed);}
 export function currentGoal(g,a){
+ if(g.encounter)return g.orbs[a.id]||{x:a.x,y:a.y};
  if(g.wall)return wallGoal(g,a);
  const orb=orbFor(g,a.id),p=g.profile;
  if(orb&&g.stageTick>=ticks(g.stage===1?p.orbSpawnI:p.orbSpawnII)&&(g.found||g.stageTick>ticks(p.orbDeadline-5)))return{x:orb.x,y:orb.y,kind:'orb'};
@@ -79,7 +88,7 @@ function steer(g,a,input){
  if(input.jump&&t>=a.jumpReady){a.jumpUntil=t+ticks(p.jumpDuration);a.jumpReady=t+ticks(p.jumpCooldown);event(g,'jump',a.id);}
  if(input.dodge&&t>=a.dodgeReady){a.dodgeUntil=t+ticks(p.dodgeDuration);a.dodgeReady=t+ticks(p.dodgeCooldown);event(g,'dodge',a.id);}
  let dx=Number(input.x)||0,dy=Number(input.y)||0;
- if(input.target&&Number.isFinite(input.target.x)&&Number.isFinite(input.target.y)&&!dx&&!dy){const target=g.wall?input.target:waypoint(g,a,input.target);dx=clamp(target.x,-.55,6.55)-a.x;dy=clamp(target.y,-.55,6.55)-a.y;}
+ if(input.target&&Number.isFinite(input.target.x)&&Number.isFinite(input.target.y)&&!dx&&!dy){const target=g.wall||g.encounter?input.target:waypoint(g,a,input.target);dx=clamp(target.x,-.55,6.55)-a.x;dy=clamp(target.y,-.55,6.55)-a.y;}
  const norm=Math.hypot(dx,dy),step=(a.dodgeUntil>t?p.dodgeSpeed:p.speed)*TICK;
  if(norm){a.x=clamp(a.x+dx/norm*Math.min(step,norm),-.55,6.55);a.y=clamp(a.y+dy/norm*Math.min(step,norm),-.55,6.55);}
 }
@@ -126,7 +135,7 @@ function stageResult(g){
 export function advance(previous,inputs={}){
  if(previous.paused||previous.finished||previous.phase==='aborted')return previous;
  const g=structuredClone(previous),p=g.profile;g.tick++;g.phaseTick++;
- if(g.phase==='countdown'){if(g.phaseTick>=ticks(p.countdown)){g.phase=g.wall?'walls':'search';g.phaseTick=0;event(g,g.phase,null);}return g;}
+ if(g.phase==='countdown'){if(g.phaseTick>=ticks(p.countdown)){g.phase=g.encounter?'orbs':g.wall?'walls':'search';g.phaseTick=0;event(g,g.phase,null);}return g;}
  if(g.phase==='judgement'){
   if(g.phaseTick>=ticks(p.judgement)){
    if((g.stage===1&&g.selection==='both')||(g.stage!==2&&g.selection==='progression')){g.phase='intermission';g.phaseTick=0;}
@@ -135,6 +144,7 @@ export function advance(previous,inputs={}){
  }
  if(g.phase==='intermission'){if(g.phaseTick>=ticks(p.intermission)){g.stage=g.stage===1&&g.selection==='progression'?3:2;prepare(g);}return g;}
  g.stageTick++;const t=g.stageTick,time=t*TICK;
+ if(g.encounter)return advanceEncounter(g,inputs);
  if(g.wall)return advanceWall(g,inputs);
  g.round=Math.min(3,Math.floor(t/ticks(p.interval)));
  for(const a of g.actors){
@@ -214,5 +224,53 @@ function advanceWall(g,inputs){
   }
  }
  if(t>=wallEnd)stageResult(g);
+ return g;
+}
+
+function advanceEncounter(g,inputs){
+ const t=g.stageTick,index=Math.floor((t-1)/drill.period);
+ if(index!==g.encounter.index)beginWave(g,index);
+ const w=g.encounter;
+ w.age=t-index*drill.period;
+ g.hazards=weather(w);
+ for(const a of g.actors){
+  const o=g.orbs[a.id],auto=a.bot||!a.connected;
+  const radius=distance(a,w.boss);
+  const input=auto?{
+   target:o,block:o?.color==='red',
+   jump:(o?.color==='blue'&&w.impact-w.age===22)||g.hazards.some(h=>h.type==='ring'&&radius-h.radius>0&&radius-h.radius<.63)
+  }:inputs[a.id]||{};
+  const {x,y}=a;
+  steer(g,a,input);
+  const edge=distance(a,w.boss);
+  if(edge>3.74){
+   a.x=3+(a.x-3)*3.74/edge;
+   a.y=3+(a.y-3)*3.74/edge;
+  }
+  if(distance(a,{x,y})>.001)a.facing=Math.atan2(a.y-y,a.x-x);
+  a.walking=distance(a,{x,y})>.001;
+  a.blocking=!!input.block&&a.jumpUntil<=t&&a.dodgeUntil<=t;
+  for(const h of g.hazards){
+   if(h.type==='ring'&&Math.abs(distance(a,w.boss)-h.radius)<=g.profile.ringWidth&&!a.hitRings.includes(h.id)){
+    a.hitRings.push(h.id);
+    if(a.jumpUntil<=t)hurt(g,a,g.profile.ringDamage,'ring','Schockwelle getroffen. Über den Ring springen, dann wieder blocken.','wave-'+h.id);
+   }
+   if(h.type==='storm'&&distance(a,h)<drill.stormHit&&!a.hitBeams.includes(h.id)&&a.dodgeUntil<=t){
+    a.hitBeams.push(h.id);hurt(g,a,drill.stormDamage,'storm','Wirbel getroffen. Außen vorbeilaufen oder ausweichen.','wind-'+h.id);
+   }
+  }
+  if(!o||w.age!==w.impact)continue;
+  const inside=distance(a,o)<=g.profile.orbRadius;
+  o.collected=inside&&(o.color==='red'?a.blocking:a.jumpUntil>t);
+  o.missed=!o.collected;
+  if(o.collected){a.catches++;event(g,'orb',a.id);continue;}
+  a.hp=Math.max(0,a.hp-g.profile.orbDamage);
+  const red=o.color==='red';
+  error(g,a,!inside?'orb':red?'block':'blue',!inside?'Orb verpasst. Beim Aufprall im eigenen Zielkreis stehen.':red?'Block fehlt. Am Boden bleiben und den Block bis zum Aufprall halten.':'Blau verpasst. Beim Aufprall im Zielkreis in der Luft sein.','orb-'+index);
+ }
+ if(t>=drillEnd){
+  g.results.push({stage:4,actors:g.actors.map(({id,hp,errors,catches})=>({id,hp,errors,catches}))});
+  g.phase='judgement';g.phaseTick=0;event(g,'judgement',null);
+ }
  return g;
 }
